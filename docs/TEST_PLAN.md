@@ -1,0 +1,3 @@
+# Test plan?
+
+Rezervasyon ?ak??mas? e?zamanl? PostgreSQL i?lemleriyle, kirac? s?n?rlar? farkl? kullan?c?larla, sipari? tekrarlar? idempotency anahtar?yla s?nanacak. Taray?c? testleri masa se?imi, eri?ilebilirlik ve farkl? ekran boyutlar?n? kapsayacak.

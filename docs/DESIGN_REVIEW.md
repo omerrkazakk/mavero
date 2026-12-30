@@ -1,0 +1,3 @@
+# Tasar?m incelemesi
+
+Hen?z ger?ek taray?c? incelemesi yap?lmad?.
