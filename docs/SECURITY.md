@@ -1,3 +1,3 @@
-# G?venlik
+# Güvenlik
 
-Hen?z kimlik do?rulama veya kirac? izolasyonu uygulanmad?. Demo verisi d???ndaki verileri kullanmay?n. Gizli anahtarlar depoya eklenmez; ?retim kurulumu g?venlik incelemesi tamamlanmadan yap?lmaz.
+Bu demo kimlik doğrulama, rol veya kiracı izolasyonu sağlamaz. Sadece loopback üzerinde ve örnek veriyle çalıştırın. SQLite BEGIN IMMEDIATE, tek yerel veritabanı üzerinde çakışma kontrolünü yazma işlemiyle birlikte yürütür; PostgreSQL exclusion constraint yerine geçmez. Gizli anahtar ve gerçek kişisel veri kullanmayın.

@@ -1,5 +1,6 @@
 # Test raporu
 
-`cd backend; python -m pytest -q`: 4 ba?ar?l?, 0 ba?ar?s?z. Ortam?n pytest-asyncio eklentisi Python 3.14 i?in 141 uyar? ?retti.
-
-FastAPI TestClient ile `/health` ve ?rnek ?neri u? noktas? HTTP 200 verdi. PostgreSQL, e?zamanl?l?k, g?venlik ve taray?c? testleri hen?z ?al??t?r?lmad?.
+- `python -m pytest -q -p no:cacheprovider --disable-warnings`: 8 başarılı, 0 başarısız. Dört mevcut test ve SQLite kalıcılık, kapasite, çakışma, iptal, eşzamanlılık ve öneri senaryoları. Ortamın pytest-asyncio eklentisinden 281 uyarı ve Windows geçici dizin temizliğinde izin uyarısı görüldü.
+- `npm run build`: başarılı; yaklaşık 1,2 MB JS paketi için Vite boyut uyarısı var.
+- Chromium/Playwright: 1440 ve 390 piksel; 3D masa tıklama ve detay paneli, kamera yakınlaşmasının ekran görüntüsü, rezervasyon formu ve kayıt, 2D seçim, mobil taşma kontrolü. Son kontrollerde konsol hatası yok. Kameranın kesin konumu otomatik sayısal testle doğrulanmadı.
+- PostgreSQL bağlantı ve eşzamanlılık testleri çalıştırılmadı. Çok kiracılı güvenlik, kimlik doğrulama ve WebSocket testleri yok.

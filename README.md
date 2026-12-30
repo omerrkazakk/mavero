@@ -1,11 +1,23 @@
 # Mavero
 
-Restoran?n?z?n her an?, tek bir yerde.
+Restoranınızın her anı, tek bir yerde. Sprint 01 yerel geliştirme demosu: React, FastAPI, SQLite ve WebGL restoran planı. **Üretime hazır değildir; kimlik doğrulama ve kiracı izolasyonu yoktur. Gerçek müşteri verisi kullanmayın.**
 
-Bu depo erken geli?tirme a?amas?ndad?r ve ?retime haz?r de?ildir. ?u an yaln?zca ?rnek veriyle ?al??an FastAPI masa ?nerisi ?ekirde?i bulunur; rezervasyon olu?turmaz.
+## Başlatma
 
-## Yerel ?al??t?rma
+İki PowerShell terminali açın:
 
-Python ortam?nda `pip install -r backend/requirements.txt` ?al??t?r?n. Ard?ndan `cd backend` ve `python -m uvicorn app.main:app --reload` komutlar?n? kullan?n. API belgeleri `http://127.0.0.1:8000/docs` adresindedir. Test: `python -m pytest -q`.
+```powershell
+cd C:\Users\EXCALIBUR\mavero\backend
+pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-Durum ve eksikler: [ilerleme](docs/PROGRESS.md).
+```powershell
+cd C:\Users\EXCALIBUR\mavero\frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+`http://127.0.0.1:5173/welcome` tanıtım, `/login` demo giriş, `/` çalışma alanıdır. `http://127.0.0.1:8000/docs` API belgeleridir. SQLite dosyası ilk açılışta `backend/mavero-dev.sqlite3` konumunda oluşturulur, Git'e eklenmez. Test: `cd backend; python -m pytest -q`.
+
+[İlerleme ve eksikler](docs/PROGRESS.md) · [Test raporu](docs/TEST_REPORT.md)

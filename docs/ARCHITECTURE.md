@@ -1,3 +1,3 @@
 # Mimari
 
-Hedef: React istemcisi ve FastAPI mod?ler monolit, PostgreSQL ?zerinde kal?c? veri. Organizasyon ve ?ube s?n?rlar? her sunucu i?leminde do?rulanacak. Rezervasyonlarda PostgreSQL exclusion constraint ve transaction zorunlu. WebSocket olaylar? yetkilendirilmi? ?ubeye s?n?rland?r?lacak. ?lk a?amadaki ?rnek API kal?c? veri veya kimlik do?rulama sa?lamaz.
+Sprint 01: React/Vite + React Three Fiber istemcisi, FastAPI API ve yerel geliştirme SQLite veritabanı. API işlemleri SQLite BEGIN IMMEDIATE ile serileştirilir; 15 dakikalık hazırlık aralığı dahil edilir. Bu mimari yalnızca tek kullanıcı makinesinde demo amaçlıdır. Hedef mimari: SQLAlchemy, Alembic, PostgreSQL exclusion constraint ve sunucu tarafında doğrulanan işletme/şube erişimi. Henüz uygulanmadı.

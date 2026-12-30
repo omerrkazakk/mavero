@@ -1,13 +1,7 @@
-# ?lerleme
+# İlerleme — Sprint 01
 
-## Ke?if
+React/Vite arayüzü, tanıtım ve demo giriş sayfaları, gerçek R3F/WebGL sahnesi, 12 masa, kamera odağı, 2D alternatif, rezervasyon formu ve bekleme listesi geliştirildi. API kaynaklı özetler ve yerel SQLite kalıcı kayıtlar çalışır. API rezervasyon oluşturma, güncelleme, iptal ve öneriyi destekler.
 
-Node 24, Python 3.14, Git ve GitHub CLI mevcut. GitHub oturumu ge?ersiz. Docker daemon eri?ilemiyor. 5432 portu a??k; PostgreSQL eri?imi do?rulanmad?. npm.cmd kullan?labilir.
+SQLite geliştirme alternatifidir: kimlik doğrulama, rol ve kiracı izolasyonu yoktur. Yalnızca 127.0.0.1 üzerinde sentetik verilerle çalıştırılmalıdır. PostgreSQL servisi parola istedi; güvenli bağlantı, izole veritabanı, SQLAlchemy/Alembic ve exclusion constraint henüz yoktur. Docker CLI kullanıcı yapılandırmasına ve daemon'a erişemedi. GitHub oturumu geçersiz.
 
-## ?lk ?ekirdek
-
-FastAPI ?zerinde yaln?zca bellekte ?rnek masa listesi ve a??klanabilir ?neri u? noktas? kuruldu. Kapasite, eri?ilebilirlik, b?lge tercihi ve haz?rl?k aral??? hesaplan?yor. D?rt birim testi ge?ti; API TestClient ile denendi. ?rnek rezervasyon listesi bo?tur ve ger?ek kullan?labilirlik olarak sunulmamal?d?r.
-
-## Sonraki ad?mlar
-
-React aray?z?, PostgreSQL ?emas? ve migration, kimlik do?rulama, kirac? izolasyonu, veritaban? d?zeyinde ?ak??ma engeli, ger?ek rezervasyon i?lemleri ve WebGL sahnesi hen?z yoktur. ?retimde kullanmay?n.
+Kalanlar: PostgreSQL üzerinde eşzamanlılık testi, güvenlik, giriş, gerçek zamanlı WebSocket, zaman çizelgesi, rezervasyon düzenleme arayüzü, grafik kalite/erişilebilirlik ve tüm sprint kabul kriterleri. Bu sürüm üretime hazır değildir.
