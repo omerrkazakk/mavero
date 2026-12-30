@@ -8,3 +8,11 @@
 ## Tasarım revizyonu 2.0
 
 Backend: 8 test başarılı. Frontend TypeScript/Vite derlemesi başarılı; ana paket ~290 KB ve lazy 3D paket ~915 KB, 3D paket için boyut uyarısı sürüyor. Playwright/Chromium 1920, 1440, 1280 ve 390 px: yatay taşma yok, son kontrolde konsol hatası yok. 2D seçimi, 3D odak/perspektif, sahne genişletme, koyu tema ve rezervasyon kaydı denendi. Görseller dizinde saklandı. WebGL kapalı Chromium simülasyonunda 2D alternatif ve doğrudan 3D masa tıklaması doğrulandı; kamera çarpışması, erişilebilirlik ve PostgreSQL testleri henüz tamamlanmadı.
+
+## Immersive Experience 3.0
+
+- Backend pytest: 8 başarılı. Ortamın pytest-asyncio sürümünden 281 uyarı ve Windows geçici dizin temizliğinde izin uyarısı görüldü.
+- Frontend TypeScript/Vite derlemesi başarılı; lazy ortak 3D parçası yaklaşık 908 KB ve boyut uyarısı sürüyor.
+- Chromium 1440×900 ve 390×844: dört ekran açıldı; son testte yatay taşma ve konsol hatası yok.
+- Gerçek 3D masa tıklaması, üstten kamera görüntüsü değişimi, misafir perspektifi, API'ye demo rezervasyon kaydı ve iptali, WebGL kapalıyken 2D plan doğrulandı. Kaydırma hikâyesinin ikinci ve üçüncü adımları değişti.
+- Üç Poly Haven modelinde sürükleme sonrası canvas görüntüsünün değiştiği ve WebGL kapalıyken menünün görsel alternatife geçtiği doğrulandı. Gerçek mobil cihaz, AR, kamera çarpışması, erişilebilirlik denetimi ve PostgreSQL test edilmedi.

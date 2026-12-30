@@ -9,3 +9,7 @@ Kalanlar: PostgreSQL üzerinde eşzamanlılık testi, güvenlik, giriş, gerçek
 ## Tasarım revizyonu 2.0
 
 Yeni logo/favicon, kompakt operasyon çalışma alanı, açık/koyu tema, genişletilebilir sahne, seçili masa incelemesi, misafir perspektifi, durum etiketleri ve gerçek rezervasyonlarla masa zaman çizelgesi eklendi. WebGL sahnesi lazy-load edilir; model geometrisi özgün ve prosedüreldir. Detaylı GLB, HDRI, gerçekçi malzeme ve çarpışmasız kamera henüz yoktur. Müşteri portalı ve dijital masa deneyimi uygulanmadı. Giriş/güvenlik ve PostgreSQL sınırları sürer.
+
+## Immersive Experience 3.0 — onay öncesi
+
+Dört ayrı demo ekranı `/immersive` altında geliştirildi. Gerçek 3D yemek taramaları, yerel rezervasyon, 2D alternatif ve örnek sepet çalışır. Kullanıcı görsel onayı bekleniyor. Diğer modüllere tasarım uygulanmadı. Ayrıntı ve sınırlamalar: `IMMERSIVE_REVIEW.md`.
