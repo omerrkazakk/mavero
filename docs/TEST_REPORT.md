@@ -4,3 +4,7 @@
 - `npm run build`: başarılı; yaklaşık 1,2 MB JS paketi için Vite boyut uyarısı var.
 - Chromium/Playwright: 1440 ve 390 piksel; 3D masa tıklama ve detay paneli, kamera yakınlaşmasının ekran görüntüsü, rezervasyon formu ve kayıt, 2D seçim, mobil taşma kontrolü. Son kontrollerde konsol hatası yok. Kameranın kesin konumu otomatik sayısal testle doğrulanmadı.
 - PostgreSQL bağlantı ve eşzamanlılık testleri çalıştırılmadı. Çok kiracılı güvenlik, kimlik doğrulama ve WebSocket testleri yok.
+
+## Tasarım revizyonu 2.0
+
+Backend: 8 test başarılı. Frontend TypeScript/Vite derlemesi başarılı; ana paket ~290 KB ve lazy 3D paket ~915 KB, 3D paket için boyut uyarısı sürüyor. Playwright/Chromium 1920, 1440, 1280 ve 390 px: yatay taşma yok, son kontrolde konsol hatası yok. 2D seçimi, 3D odak/perspektif, sahne genişletme, koyu tema ve rezervasyon kaydı denendi. Görseller dizinde saklandı. WebGL kapalı Chromium simülasyonunda 2D alternatif ve doğrudan 3D masa tıklaması doğrulandı; kamera çarpışması, erişilebilirlik ve PostgreSQL testleri henüz tamamlanmadı.

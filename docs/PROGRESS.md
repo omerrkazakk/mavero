@@ -5,3 +5,7 @@ React/Vite arayüzü, tanıtım ve demo giriş sayfaları, gerçek R3F/WebGL sah
 SQLite geliştirme alternatifidir: kimlik doğrulama, rol ve kiracı izolasyonu yoktur. Yalnızca 127.0.0.1 üzerinde sentetik verilerle çalıştırılmalıdır. PostgreSQL servisi parola istedi; güvenli bağlantı, izole veritabanı, SQLAlchemy/Alembic ve exclusion constraint henüz yoktur. Docker CLI kullanıcı yapılandırmasına ve daemon'a erişemedi. GitHub oturumu geçersiz.
 
 Kalanlar: PostgreSQL üzerinde eşzamanlılık testi, güvenlik, giriş, gerçek zamanlı WebSocket, zaman çizelgesi, rezervasyon düzenleme arayüzü, grafik kalite/erişilebilirlik ve tüm sprint kabul kriterleri. Bu sürüm üretime hazır değildir.
+
+## Tasarım revizyonu 2.0
+
+Yeni logo/favicon, kompakt operasyon çalışma alanı, açık/koyu tema, genişletilebilir sahne, seçili masa incelemesi, misafir perspektifi, durum etiketleri ve gerçek rezervasyonlarla masa zaman çizelgesi eklendi. WebGL sahnesi lazy-load edilir; model geometrisi özgün ve prosedüreldir. Detaylı GLB, HDRI, gerçekçi malzeme ve çarpışmasız kamera henüz yoktur. Müşteri portalı ve dijital masa deneyimi uygulanmadı. Giriş/güvenlik ve PostgreSQL sınırları sürer.
