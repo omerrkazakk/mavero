@@ -83,3 +83,14 @@ def add_wait(data: WaitInput):
     with store.transaction() as db:
         cur=db.execute('INSERT INTO waitlist(customer,phone,guests,created_at) VALUES (?,?,?,?)',(data.customer.strip(),data.phone.strip(),data.guests,store.stamp(datetime.now(timezone.utc))))
         return dict(db.execute('SELECT * FROM waitlist WHERE id=?',(cur.lastrowid,)).fetchone())
+
+@app.get('/api/public/schedule')
+def public_schedule():
+    """Anonymous occupancy intervals for the legacy venue tour."""
+    with store.connect() as db:
+        rows = db.execute(
+            "SELECT table_id, start, end, status FROM reservations "
+            "WHERE status = 'confirmed' AND end > ? ORDER BY start",
+            (store.stamp(datetime.now(timezone.utc)),),
+        )
+        return [dict(row) for row in rows]
