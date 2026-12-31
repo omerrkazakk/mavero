@@ -13,3 +13,7 @@ Yeni logo/favicon, kompakt operasyon çalışma alanı, açık/koyu tema, geniş
 ## Immersive Experience 3.0 — onay öncesi
 
 Dört ayrı demo ekranı `/immersive` altında geliştirildi. Gerçek 3D yemek taramaları, yerel rezervasyon, 2D alternatif ve örnek sepet çalışır. Kullanıcı görsel onayı bekleniyor. Diğer modüllere tasarım uygulanmadı. Ayrıntı ve sınırlamalar: `IMMERSIVE_REVIEW.md`.
+
+## İlk görsel onay sürümü
+
+`redesign/approved-visual-experience` dalında karşılama, işletme, masa inceleme, rezervasyon, yemek ve dijital masa ekranları eklendi. Mevcut operasyon formları `/operations` üzerinden erişilebilir. Yeni misafir akışı yalnızca masa ve uygunluk verilerini okur. Rezervasyon yazma işlemi mevcut SQLite transaction'ını kullanır. QR sipariş yetkisi ve canlı mutfak entegrasyonu sonraki aşamadadır. [Görsel inceleme ve test kapsamı](APPROVED_VISUAL_REVIEW.md).

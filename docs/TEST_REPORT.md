@@ -16,3 +16,12 @@ Backend: 8 test başarılı. Frontend TypeScript/Vite derlemesi başarılı; ana
 - Chromium 1440×900 ve 390×844: dört ekran açıldı; son testte yatay taşma ve konsol hatası yok.
 - Gerçek 3D masa tıklaması, üstten kamera görüntüsü değişimi, misafir perspektifi, API'ye demo rezervasyon kaydı ve iptali, WebGL kapalıyken 2D plan doğrulandı. Kaydırma hikâyesinin ikinci ve üçüncü adımları değişti.
 - Üç Poly Haven modelinde sürükleme sonrası canvas görüntüsünün değiştiği ve WebGL kapalıyken menünün görsel alternatife geçtiği doğrulandı. Gerçek mobil cihaz, AR, kamera çarpışması, erişilebilirlik denetimi ve PostgreSQL test edilmedi.
+
+## Onaylı görsel deneyim dalı
+
+- Dokuz FastAPI/SQLite testi başarılı. Misafir yanıtında özel alanların bulunmaması, aynı zaman aralığına ikinci kaydın reddedilmesi ve geçmiş tarih kontrolü test edildi.
+- TypeScript ve Vite derlemesi başarılı. Yeni ekranların Biome denetiminde hata veya uyarı yok. Stil düzeyinde şablon dizesi önerileri var.
+- Chromium testleri karşılama, masa, kamera, rezervasyon, üç ürün taraması, demo sepet ve servis akışlarını kapsıyor. Mobil WebGL alternatifi ve azaltılmış hareket tercihi ayrıca deneniyor.
+- Önceki panel testleri eski operasyon ekranını artık `/operations` rotasında açıyor. Eski smoke, scene-test, overhaul-check, immersive-flow-test, immersive-test ve food-test çalışmaları geçti. Yeni `/` rotası için etkileşimler `approved-flow.mjs` içindedir.
+
+[Görsel inceleme](APPROVED_VISUAL_REVIEW.md)
