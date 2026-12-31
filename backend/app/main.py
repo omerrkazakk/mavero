@@ -94,3 +94,12 @@ def public_schedule():
             (store.stamp(datetime.now(timezone.utc)),),
         )
         return [dict(row) for row in rows]
+
+@app.post('/api/public/reservations', status_code=201)
+def guest_reservation(data: ReservationInput):
+    if data.start.utcoffset() is None or data.end.utcoffset() is None:
+        raise HTTPException(422, 'Saat dilimi gereklidir')
+    if data.start <= datetime.now(timezone.utc):
+        raise HTTPException(422, 'İleri bir tarih ve saat seçin')
+    row = create(data)
+    return {key: row[key] for key in ('id', 'table_id', 'guests', 'start', 'end', 'status')}
