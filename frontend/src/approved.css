@@ -1545,3 +1545,33 @@
 		height: 18svh;
 	}
 }
+
+.mv-schedule-filter {
+	margin-left: auto;
+	background: var(--surface);
+	color: inherit;
+	border: 1px solid var(--line);
+	padding: 4px 8px;
+	border-radius: 6px;
+	font: inherit;
+	font-size: 12px;
+}
+.mv-track button[data-status="cancelled"] {
+	background: #ded8d0;
+	color: #514e49;
+	text-decoration: line-through;
+}
+@media (max-width: 560px) {
+	.mv-time > div:first-child {
+		flex-wrap: wrap;
+	}
+	.mv-schedule-filter {
+		font-size: 11px;
+	}
+	.mv-time h2 {
+		flex: 1 1 100%;
+	}
+	.mv-schedule-filter {
+		margin-left: 0;
+	}
+}

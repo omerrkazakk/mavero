@@ -87,7 +87,8 @@ export default function Control() {
 		[mobile, rail] = useState(false),
 		[dark, theme] = useState(localStorage.getItem("mv-theme") === "dark"),
 		[low, quality] = useState(false),
-		[busyOnly, filter] = useState(false);
+		[busyOnly, filter] = useState(false),
+		[scheduleFilter, setScheduleFilter] = useState("confirmed");
 	useEffect(() => {
 		const t = setInterval(() => tick(new Date()), 30000);
 		return () => clearInterval(t);
@@ -128,6 +129,15 @@ export default function Control() {
 		}
 		panel(label);
 	}
+	const dayStart = new Date(day + "T00:00:00");
+	const dayEnd = new Date(dayStart);
+	dayEnd.setDate(dayStart.getDate() + 1);
+	const schedule = (res.data ?? []).filter(
+		(b) =>
+			new Date(b.start) < dayEnd &&
+			new Date(b.end) > dayStart &&
+			(scheduleFilter === "all" || b.status === scheduleFilter),
+	);
 	const newBooking = "/operations?new=1&table=" + (id ?? "") + "&day=" + day;
 	const results = all.filter(
 		(t) =>
@@ -356,6 +366,16 @@ export default function Control() {
 				<section className="mv-time">
 					<div>
 						<h2>Rezervasyon zaman çizelgesi</h2>
+						<select
+							className="mv-schedule-filter"
+							aria-label="Rezervasyon durumu"
+							value={scheduleFilter}
+							onChange={(e) => setScheduleFilter(e.target.value)}
+						>
+							<option value="confirmed">Onaylanan</option>
+							<option value="cancelled">İptal edilen</option>
+							<option value="all">Tüm durumlar</option>
+						</select>
 						<label>
 							<input
 								type="checkbox"
@@ -367,7 +387,7 @@ export default function Control() {
 					</div>
 					<Timeline
 						tables={visible}
-						rows={daily}
+						rows={schedule}
 						day={day}
 						now={now}
 						only={busyOnly}
@@ -452,7 +472,9 @@ function Timeline({
 }) {
 	const minute = (d: Date) => d.getHours() * 60 + d.getMinutes(),
 		today = day === dateKey(now),
-		starts = rows.map((r) => minute(new Date(r.start))),
+		startMinute = (r: Booking) =>
+			dateKey(new Date(r.start)) === day ? minute(new Date(r.start)) : 0,
+		starts = rows.map(startMinute),
 		ends = rows.map((r) =>
 			dateKey(new Date(r.end)) === day ? minute(new Date(r.end)) : 1440,
 		);
@@ -496,16 +518,17 @@ function Timeline({
 										<button
 											type="button"
 											key={r.id}
+											data-status={r.status}
 											onClick={() => select(t.id)}
 											style={{
-												left: pct(minute(new Date(r.start))) + "%",
+												left: pct(startMinute(r)) + "%",
 												width:
 													pct(
 														dateKey(new Date(r.end)) === day
 															? minute(new Date(r.end))
 															: 1440,
 													) -
-													pct(minute(new Date(r.start))) +
+													pct(startMinute(r)) +
 													"%",
 											}}
 											title={clock(r.start) + "–" + clock(r.end)}
