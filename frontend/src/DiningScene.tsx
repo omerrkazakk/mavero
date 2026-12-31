@@ -1,12 +1,11 @@
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import {
 	CameraControls,
 	useGLTF,
 	Environment,
-	Html,
 	useTexture,
 } from "@react-three/drei";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { RestaurantModel, places as points } from "./RestaurantModel";
 import type { Table } from "./main";
@@ -168,10 +167,8 @@ function Floor({
 	tables,
 	selected,
 	onSelect,
-	occupied,
 	mode,
 	available,
-	labels = true,
 	low,
 	progress,
 	onPreview,
@@ -211,30 +208,6 @@ function Floor({
 					/>
 				</group>
 			))}
-			{labels &&
-				mode !== "guest" &&
-				tables.map((t) => {
-					const [x, z] = points[t.id - 1] || [t.x, t.z];
-					return (
-						<Html
-							key={t.id}
-							center
-							position={[x, 1.15, z]}
-							zIndexRange={[1, 0]}
-						>
-							<button
-								type="button"
-								className={"mv-live-pin " + (t.id === selected ? "chosen" : "")}
-								disabled={available !== undefined && !available.includes(t.id)}
-								onClick={() => choose(t.id)}
-								aria-label={"3D masa " + t.id}
-							>
-								{String(t.id).padStart(2, "0")}
-								{occupied.includes(t.id) ? " ●" : ""}
-							</button>
-						</Html>
-					);
-				})}
 			<Camera
 				onPreview={onPreview}
 				selected={selected}
@@ -244,16 +217,88 @@ function Floor({
 		</>
 	);
 }
+function ProjectLabels({
+	buttons,
+	tables,
+}: {
+	buttons: RefObject<Map<number, HTMLButtonElement>>;
+	tables: Table[];
+}) {
+	const point = useMemo(() => new THREE.Vector3(), []);
+	useFrame(({ camera, size }) => {
+		camera.updateMatrixWorld();
+		for (const table of tables) {
+			const el = buttons.current.get(table.id);
+			if (!el) continue;
+			const [x, z] = points[table.id - 1] || [table.x, table.z];
+			point.set(x, 1.15, z).project(camera);
+			el.hidden =
+				point.z < -1 ||
+				point.z > 1 ||
+				Math.abs(point.x) > 1 ||
+				Math.abs(point.y) > 1;
+			el.style.left = ((point.x + 1) * size.width) / 2 + "px";
+			el.style.top = ((1 - point.y) * size.height) / 2 + "px";
+		}
+	});
+	return null;
+}
 export default function DiningScene(props: Props) {
+	const buttons = useRef(new Map<number, HTMLButtonElement>());
+	const withLabels = props.labels !== false && props.mode !== "guest";
 	return (
-		<Canvas
-			frameloop="demand"
-			shadows={!props.low}
-			dpr={props.low ? 1 : [1, 1.3]}
-			gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1 }}
-			camera={{ position: [1, 12, 15], fov: 34, near: 0.05, far: 150 }}
+		<div
+			className="mv-live-scene"
+			style={{
+				position: "relative",
+				width: "100%",
+				height: "100%",
+				overflow: "hidden",
+			}}
 		>
-			<Floor {...props} />
-		</Canvas>
+			<Canvas
+				frameloop="demand"
+				shadows={!props.low}
+				dpr={props.low ? 1 : [1, 1.3]}
+				gl={{
+					toneMapping: THREE.ACESFilmicToneMapping,
+					toneMappingExposure: 1,
+				}}
+				camera={{ position: [1, 12, 15], fov: 34, near: 0.05, far: 150 }}
+			>
+				<Floor {...props} />
+				{withLabels && (
+					<ProjectLabels tables={props.tables} buttons={buttons} />
+				)}
+			</Canvas>
+			{withLabels &&
+				props.tables.map((t) => (
+					<button
+						key={t.id}
+						type="button"
+						style={{
+							position: "absolute",
+							transform: "translate(-50%,-50%)",
+							left: "-200px",
+							top: "-200px",
+						}}
+						ref={(el) => {
+							if (el) buttons.current.set(t.id, el);
+							else buttons.current.delete(t.id);
+						}}
+						aria-label={"3D masa " + t.id}
+						className={
+							"mv-live-pin " + (t.id === props.selected ? "chosen" : "")
+						}
+						disabled={
+							props.available !== undefined && !props.available.includes(t.id)
+						}
+						onClick={() => props.onSelect(t.id)}
+					>
+						{String(t.id).padStart(2, "0")}
+						{props.occupied.includes(t.id) ? " ●" : ""}
+					</button>
+				))}
+		</div>
 	);
 }
