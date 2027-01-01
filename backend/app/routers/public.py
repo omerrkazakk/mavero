@@ -145,6 +145,7 @@ def receipt(r: Reservation, db) -> dict:
             "address": branch.address, "phone": branch.phone or branch.restaurant.phone,
             "timezone": branch.restaurant.timezone, "table_number": r.table.number, "guests": r.guests,
             "name": r.guest_name, "starts_at": r.starts_at, "ends_at": r.ends_at, "status": r.status,
+            "branch_id": r.branch_id, "table_id": r.table_id,
             "can_cancel": r.status == "confirmed" and r.starts_at > now()}
 
 

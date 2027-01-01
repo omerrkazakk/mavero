@@ -31,7 +31,9 @@ def test_guest_booking_reaches_panel_and_cancel_frees_table(ready):
     assert guest.post(public(ready, "reservations"), json=guest_booking(ready.one, "21:00")).status_code == 409  # 15 dk hazırlık
     assert {r["table_id"] for r in guest.post(public(ready, "availability"), json=slot).json()} == {ready.two}
     token = made.json()["token"]
-    assert guest.get(f"/api/public/reservations/{token}").json()["can_cancel"]
+    seen = guest.get(f"/api/public/reservations/{token}").json()
+    assert seen["can_cancel"] and seen["table_id"] == ready.one and seen["branch_id"] == ready.branch
+    assert "email" not in seen and "note" not in seen
     assert guest.post(f"/api/public/reservations/{token}/cancel").status_code == 200
     assert len(guest.post(public(ready, "availability"), json=slot).json()) == 2
     assert guest.post(public(ready, "reservations"), json=guest_booking(ready.one)).status_code == 201

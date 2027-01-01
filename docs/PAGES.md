@@ -36,11 +36,13 @@ Bu dosya `frontend/src/pages/catalog.json` dosyasından `npm run pages` komutuyl
 
 | Sayfa | Adres | Roller | Amaç | Kullandığı API | Durum | Bilinen eksik |
 |---|---|---|---|---|---|---|
-| Masa ayırt | `http://127.0.0.1:5173/r/:slug` | Herkes | Tarih, kişi, saat ve 3D plandan masa seçimi | public layout, times, availability, reservations | Çalışıyor | Yok |
-| Dijital menü | `http://127.0.0.1:5173/r/:slug/menu` | Herkes | Fotoğraf, 3D ürün, sepete ekleme | GET public menu | Çalışıyor | AR yalnızca destekleyen telefonlarda ve HTTPS adresinde açılır |
+| Restoran ana sayfası | `http://127.0.0.1:5173/r/:slug` | Herkes | Kapak, hızlı rezervasyon, 3D salon, menüden seçkiler, çalışma saatleri ve adres | public restaurant, times, layout, menu | Çalışıyor | Yok |
+| Masa ayırt | `http://127.0.0.1:5173/r/:slug/rezervasyon` | Herkes | Tarih, kişi, saat ve 3D plandan masa seçimi | public layout, times, availability, reservations | Çalışıyor | Yok |
+| Dijital menü | `http://127.0.0.1:5173/r/:slug/menu` | Herkes | Menünün tamamı, ürün ayrıntısı, 3D ürün, sepete ekleme | GET public menu | Çalışıyor | AR yalnızca destekleyen telefonlarda ve HTTPS adresinde açılır |
 | Masam | `http://127.0.0.1:5173/r/:slug/masa` | Masa oturumundaki misafir | Sipariş, garson ve hesap isteği, adisyon | guest/session, guest/orders, guest/requests | Çalışıyor | İnternetten ödeme yok |
 | Masaya katıl | `http://127.0.0.1:5173/t/:qr` | Masadaki misafir | QR ve dört haneli kodla güvenli masa oturumu | GET public/table, POST guest/join | Çalışıyor | Yok |
-| Rezervasyonum | `http://127.0.0.1:5173/rezervasyon/:token` | Bağlantıya sahip misafir | Rezervasyonu görme ve iptal | public/reservations | Çalışıyor | Bağlantı otomatik gönderilmez |
+| Rezervasyonum | `http://127.0.0.1:5173/rezervasyon/:token` | Bağlantıya sahip misafir | Rezervasyon fişi, masanın plandaki yeri, takvim, yol tarifi, iptal | public/reservations | Çalışıyor | Bağlantı otomatik gönderilmez |
+| Rezervasyonlarım | `http://127.0.0.1:5173/rezervasyonlarim` | Herkes | Bu cihazdan yapılan rezervasyonlar | GET public/reservations | Çalışıyor | Müşteri hesabı yok; liste başka cihaza taşınmaz |
 
 ## Operasyon
 

@@ -1,32 +1,19 @@
 import { createElement, useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Bell, Box, CalendarDays, Check, ChevronLeft, ChevronRight, ConciergeBell, Droplets, House, Image, MapPin, Minus, Phone, Plus, Receipt as Bill, ScanLine, ShoppingBag, Utensils } from "lucide-react";
 import { api, ApiError, useApi } from "../lib/api";
 import { addDays, clock, fromDay, longDay, no, shortDay } from "../lib/format";
-import { brandStyle, fill, GuestContext, localeOf, pricer, useCart, useGuest, words } from "../lib/guest";
+import { brandStyle, calendarFile, fill, GuestContext, localeOf, mapLink, openState, pricer, saveBooking, useCart, useGuest, words } from "../lib/guest";
 import type { Bill as BillData, Layout, MenuCategory, MenuItem, Portal } from "../lib/types";
 import { Venue } from "../scene/Venue";
-import { Area, Brand, Button, Confirm, Empty, Field, useAction, useToast } from "../ui/kit";
+import { Area, Button, Confirm, Empty, Field, useAction, useToast } from "../ui/kit";
 import { BlockLoader, LoadError, Loaded, SplashScreen } from "../ui/loading";
 import "../styles/guest.css";
+export { Bookings, Discover, Home } from "./guestHome";
 
 type Session = BillData & { slug: string; table_number: string; requests: { id: string; kind: string }[] };
-const useSession = () => useApi<Session | null>("/guest/session", { retry: false, refetchInterval: (q) => (q.state.data ? 5000 : false) });
-
-export function Discover() {
-	const list = useApi<(Pick<Portal, "name" | "slug" | "tagline" | "cover_url" | "is_sample"> & { address: string })[]>("/public/restaurants");
-	useEffect(() => { document.title = "Restoranlar | Mavero"; }, []);
-	return (
-		<main className="discover">
-			<header><Brand /><Link className="btn ghost-light" to="/giris">Giriş yap</Link></header>
-			<h1>Bir restoran seçin, masanızı görün</h1>
-			<Loaded query={list} rows={2} height={260}>{(rows) => rows.length ? <ul>{rows.map((r) => (
-				<li key={r.slug}><Link to={`/r/${r.slug}`}>{r.cover_url ? <img src={r.cover_url} alt="" /> : <span className="blank">{r.name[0]}</span>}<div><h2>{r.name}</h2><p>{r.tagline}</p><small>{r.address}{r.is_sample && (r.address ? ", örnek restoran" : "Örnek restoran")}</small></div></Link></li>
-			))}</ul> : <Empty title="Henüz listelenen restoran yok" text="Restoranlar masa planını yayınladığında burada görünür."><Link className="btn" to="/kayit">Restoranınızı ekleyin</Link></Empty>}</Loaded>
-		</main>
-	);
-}
+export const useSession = () => useApi<Session | null>("/guest/session", { retry: false, refetchInterval: (q) => (q.state.data ? 5000 : false) });
 
 export function GuestShell() {
 	const { slug = "" } = useParams();
@@ -43,7 +30,7 @@ function Shell({ portal }: { portal: Portal }) {
 	const count = Object.values(basket.cart).reduce((a, b) => a + b, 0);
 	const root = `/r/${portal.slug}`;
 	useEffect(() => { document.title = portal.name; document.documentElement.lang = portal.language; return () => { document.documentElement.lang = "tr"; }; }, [portal]);
-	const links = [[root, t.book, House], [`${root}/menu`, t.menu, Utensils], [`${root}/masa`, t.table, here ? ConciergeBell : ScanLine]] as const;
+	const links = [[root, t.home, House], [`${root}/rezervasyon`, t.book, CalendarDays], [`${root}/menu`, t.menu, Utensils], [`${root}/masa`, t.table, here ? ConciergeBell : ScanLine]] as const;
 	return (
 		<GuestContext.Provider value={{ portal, t, locale: localeOf(portal), price: pricer(portal), ...basket }}>
 			<div className="guest" style={brandStyle(portal.brand)}>
@@ -58,17 +45,19 @@ function Shell({ portal }: { portal: Portal }) {
 	);
 }
 
-type Receipt = { restaurant: string; slug: string; branch: string; address: string; phone: string; timezone: string; table_number: string; guests: number; name: string; starts_at: string; ends_at: string; status: string; can_cancel: boolean };
+export type Receipt = { restaurant: string; slug: string; branch: string; address: string; phone: string; timezone: string; table_number: string; guests: number; name: string; starts_at: string; ends_at: string; status: string; branch_id: string; table_id: string; can_cancel: boolean };
 export function Reserve() {
 	const { portal, t, locale } = useGuest();
 	const toast = useToast();
 	const navigate = useNavigate();
 	const client = useQueryClient();
-	const [branchId, setBranch] = useState((portal.branches.find((b) => b.bookable) ?? portal.branches[0]).id);
+	const [branchId, setBranch] = useState(() => (portal.branches.find((b) => b.id === new URLSearchParams(location.search).get("sube")) ?? portal.branches.find((b) => b.bookable) ?? portal.branches[0]).id);
 	const branch = portal.branches.find((b) => b.id === branchId) as Portal["branches"][number];
-	const [day, setDay] = useState(portal.today);
-	const [guests, setGuests] = useState(2);
-	const [time, setTime] = useState("");
+	const [query] = useSearchParams();
+	const last = addDays(portal.today, portal.rules.max_days_ahead);
+	const [day, setDay] = useState(() => { const d = query.get("gun") ?? ""; return /^\d{4}-\d\d-\d\d$/.test(d) && d >= portal.today && d <= last ? d : portal.today; });
+	const [guests, setGuests] = useState(() => Math.min(portal.rules.max_guests, Math.max(1, Number.parseInt(query.get("kisi") ?? "2", 10) || 2)));
+	const [time, setTime] = useState(query.get("saat") ?? "");
 	const [table, pick] = useState<string | null>(null);
 	const [hallId, setHall] = useState("");
 	const [view, setView] = useState<"3d" | "2d">("3d");
@@ -87,23 +76,27 @@ export function Reserve() {
 	const zone = chosen && layout.data?.objects.find((o) => o.kind === "zone" && o.hall_id === chosen.hall_id && Math.abs(o.x - chosen.x) <= o.width / 2 && Math.abs(o.z - chosen.z) <= o.depth / 2);
 	const book = useAction((body: object) => api<Receipt & { token: string }>(`${root}/reservations`, { body }), {
 		refresh: ["public"],
-		after: ({ token, ...r }) => { client.setQueryData(["public", "reservations", token], r); navigate(`/rezervasyon/${token}`, { state: { fresh: true } }); },
+		after: ({ token, ...r }) => { client.setQueryData(["public", "reservations", token], r); saveBooking({ token, slug: portal.slug, starts_at: r.starts_at }); navigate(`/rezervasyon/${token}`, { state: { fresh: true } }); },
 	});
 	const change = (f: () => void) => { f(); pick(null); showForm(false); };
 	const days = Array.from({ length: Math.min(14, portal.rules.max_days_ahead + 1) }, (_, i) => addDays(portal.today, i));
-	const weekday = (fromDay(portal.today).getUTCDay() + 6) % 7;
-	const hours = portal.hours[weekday];
+	// Ana sayfadan saatle gelindiyse telefonda doğrudan plana inilir.
+	const arrived = useRef(!!query.get("saat"));
+	useEffect(() => {
+		if (!arrived.current || !slot || !layout.data) return;
+		arrived.current = false;
+		if (innerWidth < 960) planner.current?.scrollIntoView({ block: "center" });
+	}, [slot, layout.data]);
 	const capacity = chosen && chosen.props.capacity + (layout.data?.objects ?? []).filter((o) => o.props.merged_into === chosen.table_id).reduce((s, o) => s + o.props.capacity, 0);
 	return (
 		<main className="reserve">
 			<section className="choice">
 				<div className="intro">
 					<h1>{portal.branches.length && branch.bookable ? t.choose : portal.name}</h1>
-					<p>{portal.description || portal.tagline}</p>
-					<ul>
+										<ul>
 						{branch.address && <li><MapPin size={17} />{branch.address}</li>}
 						{branch.phone && <li><Phone size={17} /><a href={`tel:${branch.phone}`}>{branch.phone}</a></li>}
-						<li><CalendarDays size={17} />{t.today} {hours.closed ? t.closedShort.toLocaleLowerCase(locale) : `${hours.open} – ${hours.close}`}</li>
+						<li><CalendarDays size={17} />{openState(portal, t).text}</li>
 					</ul>
 				</div>
 				{portal.branches.length > 1 && <label className="branch">{t.branch}<select className="control" value={branchId} onChange={(e) => change(() => { setBranch(e.target.value); setHall(""); })}>{portal.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
@@ -120,9 +113,9 @@ export function Reserve() {
 				) : (
 					<div className="when">
 						<fieldset><legend>{t.date}</legend><div className="days">{days.map((d) => <button type="button" key={d} aria-pressed={d === day} onClick={() => change(() => setDay(d))}>{shortDay(fromDay(d), "UTC", locale).split(" ").map((w, i) => <span key={i}>{w}</span>)}</button>)}</div>
-							{portal.rules.max_days_ahead > 13 && <input className="control" type="date" aria-label={t.date} min={portal.today} max={addDays(portal.today, portal.rules.max_days_ahead)} value={day} onChange={(e) => e.target.value && change(() => setDay(e.target.value))} />}
 						</fieldset>
-						<fieldset><legend>{t.guests}</legend><div className="stepper"><button type="button" aria-label={t.minus} disabled={guests < 2} onClick={() => change(() => setGuests(guests - 1))}><Minus size={18} /></button><b className="num" aria-live="polite">{guests}</b><button type="button" aria-label={t.plus} disabled={guests >= portal.rules.max_guests} onClick={() => change(() => setGuests(guests + 1))}><Plus size={18} /></button></div></fieldset>
+						<div className="pair"><fieldset><legend>{t.guests}</legend><div className="stepper"><button type="button" aria-label={t.minus} disabled={guests < 2} onClick={() => change(() => setGuests(guests - 1))}><Minus size={18} /></button><b className="num" aria-live="polite">{guests}</b><button type="button" aria-label={t.plus} disabled={guests >= portal.rules.max_guests} onClick={() => change(() => setGuests(guests + 1))}><Plus size={18} /></button></div></fieldset>
+							{portal.rules.max_days_ahead > 13 && <label><span>{t.anotherDay}</span><input className="control" type="date" min={portal.today} max={last} value={day} onChange={(e) => e.target.value && change(() => setDay(e.target.value))} /></label>}</div>
 						<fieldset><legend>{t.time}</legend><Loaded query={times} rows={2} height={42}>{(r) => r.closed ? <p>{t.closed}</p> : r.times.some((x) => x.free) ? <div className="times">{r.times.map((x) => <button type="button" key={x.time} aria-pressed={x.time === slot} disabled={!x.free} title={`${x.free} ${t.free}`} onClick={() => { change(() => setTime(x.time)); if (innerWidth < 960) planner.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>{x.time}</button>)}</div> : <p>{t.full}</p>}</Loaded></fieldset>
 					</div>
 				)}
@@ -157,30 +150,45 @@ export function Receipt() {
 	const t = words(portal.data.language);
 	const locale = localeOf(portal.data);
 	const off = r.status === "cancelled";
+	const name = fill(t.tableNo, no(r.table_number));
 	return (
-		<div className="guest receipt" style={brandStyle(portal.data.brand)}>
+		<div className="guest receipt ticketed" style={brandStyle(portal.data.brand)}>
+			<header><Link to={`/r/${r.slug}`} className="house">{r.restaurant}</Link><Link className="btn quiet" to="/rezervasyonlarim">{t.myBookings}</Link></header>
 			<main>
-				<Link to={`/r/${r.slug}`} className="house">{r.restaurant}</Link>
-				<i className={off ? "seal off" : "seal"}><Check size={30} /></i>
-				<h1>{off ? t.cancelled : fresh ? t.received : t.status}</h1>
-				<dl className="facts">
-					<div><dt>{t.when}</dt><dd>{longDay(r.starts_at, r.timezone, locale)}<br />{clock(r.starts_at, r.timezone)} – {clock(r.ends_at, r.timezone)}</dd></div>
-					<div><dt>{fill(t.tableNo, "").trim()}</dt><dd>{no(r.table_number)}</dd></div>
-					<div><dt>{t.guests}</dt><dd>{r.guests}</dd></div>
-					<div><dt>{t.name}</dt><dd>{r.name}</dd></div>
-					{r.address && <div><dt>{t.where}</dt><dd>{r.branch}<br />{r.address}</dd></div>}
-					{r.phone && <div><dt>{t.phone}</dt><dd><a href={`tel:${r.phone}`}>{r.phone}</a></dd></div>}
-				</dl>
-				{!off && <p>{t.keep}</p>}
-				<div className="row">
-					{!off && <Button onClick={() => navigator.clipboard.writeText(location.href).then(() => toast(t.copied), () => toast(location.href))}>{t.copy}</Button>}
-					{r.can_cancel && <Button tone="danger" onClick={() => ask(true)}>{t.cancel}</Button>}
-					<Link className="btn" to={off ? `/r/${r.slug}` : `/r/${r.slug}/menu`}>{off ? t.book : t.menu}</Link>
-				</div>
+				<section className={off ? "ticket off" : "ticket"}>
+					<div className="stub"><i className="seal"><Check size={26} /></i><h1>{off ? t.cancelled : fresh ? t.received : t.status}</h1></div>
+					<p className="moment"><b className="num">{clock(r.starts_at, r.timezone)}</b><span>{longDay(r.starts_at, r.timezone, locale)}</span></p>
+					<dl>
+						<div><dt>{fill(t.tableNo, "").trim()}</dt><dd className="num">{no(r.table_number)}</dd></div>
+						<div><dt>{t.guests}</dt><dd className="num">{r.guests}</dd></div>
+						<div><dt>{t.name}</dt><dd>{r.name}</dd></div>
+						<div><dt>{t.branch}</dt><dd>{r.branch}</dd></div>
+					</dl>
+					{(r.address || r.phone) && <p className="reach">{r.address && <span><MapPin size={17} />{r.address}</span>}{r.phone && <a href={`tel:${r.phone}`}><Phone size={17} />{r.phone}</a>}</p>}
+					{!off && <p className="muted">{t.keep}</p>}
+					<div className="row">
+						{off ? <Link className="btn primary" to={`/r/${r.slug}/rezervasyon`}>{t.again}</Link> : <>
+							{r.can_cancel && <Button tone="primary" onClick={() => calendarFile(r, name, location.href)}><CalendarDays size={17} />{t.calendar}</Button>}
+							{r.address && <a className="btn" href={mapLink(r.restaurant, r.address)} target="_blank" rel="noreferrer"><MapPin size={17} />{t.directions}</a>}
+							<Button onClick={() => navigator.clipboard.writeText(location.href).then(() => toast(t.copied), () => toast(location.href))}>{t.copy}</Button>
+							<Link className="btn" to={`/r/${r.slug}/menu`}>{t.browse}</Link>
+							{r.can_cancel && <Button tone="danger" onClick={() => ask(true)}>{t.cancel}</Button>}
+						</>}
+					</div>
+				</section>
+				{!off && <Whereabouts receipt={r} title={t.yourTable} />}
 			</main>
 			{sure && <Confirm title={t.sure} text={t.sureText} action={t.cancel} busy={cancel.isPending} onYes={() => cancel.mutate()} onClose={() => ask(false)} />}
 		</div>
 	);
+}
+/** Ayırtılan masayı güncel planda gösterir; masa plandan kalktıysa bölüm görünmez. */
+function Whereabouts({ receipt: r, title }: { receipt: Receipt; title: string }) {
+	const layout = useApi<Layout>(`/public/r/${r.slug}/${r.branch_id}/layout`, { staleTime: 60_000 });
+	const mine = layout.data?.objects.find((o) => o.table_id === r.table_id);
+	const hall = layout.data?.halls.find((h) => h.id === mine?.hall_id);
+	if (!layout.data || !hall) return null;
+	return <section className="whereabouts"><h2>{title}</h2><Venue hall={hall} objects={layout.data.objects} view="3d" selected={r.table_id} available={new Set([r.table_id])} /></section>;
 }
 
 /* --- Menü --- */
@@ -238,39 +246,64 @@ export function MenuPage() {
 	return <main className="menu"><Loaded query={menu} rows={3} height={200}>{(cats) => cats.length ? <MenuView cats={cats} /> : <Empty title={t.emptyMenu} />}</Loaded></main>;
 }
 function MenuView({ cats }: { cats: MenuCategory[] }) {
-	const { portal, t, price, cart, put } = useGuest();
+	const { portal, t, price, cart, put, locale } = useGuest();
 	const toast = useToast();
 	const session = useSession();
+	const navigate = useNavigate();
+	const [query] = useSearchParams();
 	const seated = session.data?.slug === portal.slug;
 	const all = cats.flatMap((c) => c.items);
 	const list = portal.brand.menu_view === "list";
-	const [id, open] = useState<string | null>(list ? null : all[0].id);
 	const [count, setCount] = useState(1);
+	const [find, search] = useState("");
+	const id = query.get("urun");
 	const index = all.findIndex((i) => i.id === id);
 	const item = all[index];
-	const go = (next: string | null) => { open(next); setCount(1); scrollTo({ top: 0 }); };
-	if (!item) return (
-		<div className="card-menu"><h1>{t.menu}</h1>{cats.map((c) => <section key={c.id}><h2>{c.name}</h2>{c.items.map((i) => <button type="button" key={i.id} onClick={() => go(i.id)} className={i.available ? "" : "off"}><span><b>{i.name}</b><small>{i.description}</small></span><em className="num">{i.available ? price(i.price) : t.soldOut}</em>{i.image_url && <img src={i.image_url} alt="" loading="lazy" />}</button>)}</section>)}</div>
-	);
-	const category = cats.find((c) => c.id === item.category_id) as MenuCategory;
+	useEffect(() => setCount(1), [id]);
+	const to = (next: string) => `/r/${portal.slug}/menu?urun=${next}`;
+	const add = (i: MenuItem, n: number) => { const sum = Math.min(50, (cart[i.id] ?? 0) + n); put(i.id, sum); toast(`${i.name}, ${t.cart.toLocaleLowerCase(locale)}: ${sum}`); };
+	const basket = all.filter((i) => cart[i.id]);
+	const bar = seated && basket.length > 0 && <Link className="cart-bar" to={`/r/${portal.slug}/masa`}><ShoppingBag size={20} /><span>{t.review}</span><b className="num">{price(basket.reduce((a, i) => a + Number(i.price) * cart[i.id], 0))}</b></Link>;
+	if (!item) {
+		const word = find.trim().toLocaleLowerCase(locale);
+		const shown = cats.map((c) => ({ ...c, items: c.items.filter((i) => !word || `${i.name} ${i.description}`.toLocaleLowerCase(locale).includes(word)) })).filter((c) => c.items.length);
+		return (
+			<div className={list ? "card-menu" : "card-menu pictured"}>
+				<div className="top"><h1>{t.menu}</h1>{all.length > 8 && <input className="control" type="search" placeholder={t.search} aria-label={t.search} value={find} onChange={(e) => search(e.target.value)} />}</div>
+				{shown.length > 1 && <nav className="sections" aria-label={t.menu}>{shown.map((c) => <button type="button" key={c.id} onClick={() => document.getElementById(`k-${c.id}`)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>{c.name}</button>)}</nav>}
+				{!seated && <p className="hint"><ScanLine size={19} />{t.scan}</p>}
+				{shown.length ? shown.map((c) => <section key={c.id} id={`k-${c.id}`}><h2>{c.name}</h2><ul>{c.items.map((i) => (
+					<li key={i.id} className={i.available ? "" : "off"}>
+						<Link to={to(i.id)}>
+							{i.image_url ? <img src={i.image_url} alt="" loading="lazy" /> : !list && <span className="blank">{i.name[0]}</span>}
+							<span><b>{i.name}</b><small>{i.description}</small></span>
+							<em className="num">{i.available ? price(i.price) : t.soldOut}</em>
+						</Link>
+						{i.model_url && <span className="has3d"><Box size={15} />3D</span>}
+						{seated && i.available && <button type="button" className="quick" aria-label={`${i.name}, ${t.add}`} onClick={() => add(i, 1)}><Plus size={20} /></button>}
+					</li>
+				))}</ul></section>) : <Empty title={t.noMatch} />}
+				{bar}
+			</div>
+		);
+	}
+	const step = (n: number) => navigate(to(all[n].id), { replace: true, preventScrollReset: true });
 	return (
 		<article className="product">
 			<div className="visual">
 				<Dish key={item.id} item={item} soldOut={t.soldOut} />
-				<button type="button" className="turn prev" aria-label={t.back} disabled={!index} onClick={() => go(all[index - 1].id)}><ChevronLeft /></button>
-				<button type="button" className="turn next" aria-label="Sonraki" disabled={index === all.length - 1} onClick={() => go(all[index + 1].id)}><ChevronRight /></button>
+				<button type="button" className="turn prev" aria-label={t.back} disabled={!index} onClick={() => step(index - 1)}><ChevronLeft /></button>
+				<button type="button" className="turn next" aria-label={t.next} disabled={index === all.length - 1} onClick={() => step(index + 1)}><ChevronRight /></button>
 			</div>
 			<div className="about">
-				<div className="head">
-					{list ? <button type="button" className="back" onClick={() => go(null)}><ArrowLeft size={17} />{t.menu}</button> : <select className="control" aria-label={t.menu} value={category.id} onChange={(e) => go((cats.find((c) => c.id === e.target.value) as MenuCategory).items[0].id)}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
-					<span className="num">{index + 1} / {all.length}</span>
-				</div>
+				<div className="head"><Link className="back" to={`/r/${portal.slug}/menu`}><ArrowLeft size={17} />{t.allMenu}</Link><span>{cats.find((c) => c.id === item.category_id)?.name}</span></div>
 				<h1>{item.name}</h1>
 				<p>{item.description}</p>
 				{item.allergens && <p className="allergens">{t.allergens}: {item.allergens}</p>}
 				<p className="price num">{price(item.price)}</p>
-				{seated ? <div className="buy"><Quantity value={count} onChange={setCount} /><Button tone="primary" className="big" disabled={!item.available} onClick={() => { put(item.id, (cart[item.id] ?? 0) + count); setCount(1); toast(`${item.name}, ${t.cart.toLocaleLowerCase()}: ${(cart[item.id] ?? 0) + count}`); }}><ShoppingBag size={18} />{item.available ? t.add : t.soldOut}</Button></div> : <p className="hint"><ScanLine size={19} />{t.scan}</p>}
-				{!list && <div className="strip">{all.map((i) => <button type="button" key={i.id} aria-label={i.name} aria-pressed={i.id === item.id} onClick={() => go(i.id)}>{i.image_url ? <img src={i.image_url} alt="" loading="lazy" /> : i.name[0]}</button>)}</div>}
+				{seated ? <div className="buy"><Quantity value={count} onChange={setCount} /><Button tone="primary" className="big" disabled={!item.available} onClick={() => { add(item, count); setCount(1); }}><ShoppingBag size={18} />{item.available ? t.add : t.soldOut}</Button></div> : <p className="hint"><ScanLine size={19} />{t.scan}</p>}
+				{!list && <div className="strip">{all.map((i, n) => <button type="button" key={i.id} aria-label={i.name} aria-pressed={i.id === item.id} onClick={() => step(n)}>{i.image_url ? <img src={i.image_url} alt="" loading="lazy" /> : i.name[0]}</button>)}</div>}
+				{bar}
 			</div>
 		</article>
 	);

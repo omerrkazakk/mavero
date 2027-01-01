@@ -5,7 +5,7 @@ const pages = JSON.parse(readFileSync(at("../src/pages/catalog.json"), "utf8"));
 const source = readFileSync(at("../src/main.tsx"), "utf8");
 const [children, rest] = [source.slice(0, source.indexOf("const router")), source.slice(source.indexOf("const router"))];
 const paths = (text) => [...text.matchAll(/path: "([^"]+)", lazy/g)].map((m) => m[1]);
-const guest = rest.slice(rest.indexOf('path: "r/:slug"'), rest.indexOf('path: "rezervasyon/:token"'));
+const guest = rest.slice(rest.indexOf('path: "r/:slug"'), rest.indexOf('path: "rezervasyonlarim"'));
 const real = new Set(["/", "/studio", "/r/:slug", ...paths(children).map((p) => `/studio/${p}`), ...paths(guest).map((p) => `/r/:slug/${p}`), ...paths(rest.replace(guest, "")).filter((p) => p !== "*").map((p) => `/${p}`)]);
 const listed = new Set(pages.map((p) => p.path));
 const gap = [...real].filter((p) => !listed.has(p)).concat([...listed].filter((p) => !real.has(p)));

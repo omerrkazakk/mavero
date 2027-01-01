@@ -119,8 +119,10 @@ if (phase === "kur") {
 
 	const guest = await person();
 	await guest.goto(`${base}/r/${a.place.slug}`);
-	await guest.locator(".days button").nth(1).click();
-	await guest.getByRole("button", { name: "19:00", exact: true }).click();
+	await guest.getByLabel("Tarih").selectOption({ index: 1 });
+	await guest.getByLabel("Saat").selectOption("19:00");
+	await guest.getByRole("button", { name: "Masaları göster" }).click();
+	await guest.locator('.times [aria-pressed="true"]', { hasText: "19:00" }).waitFor();
 	await guest.getByRole("button", { name: "Ana salon" }).click();
 	await guest.locator(".pin:enabled", { hasText: "01" }).click();
 	await guest.getByRole("button", { name: "Masa 01 ile devam et" }).click();
@@ -130,6 +132,12 @@ if (phase === "kur") {
 	await guest.getByRole("button", { name: "Rezervasyonu onayla" }).click();
 	await guest.getByRole("heading", { name: "Rezervasyonunuz alındı" }).waitFor();
 	ok("8  Müşteri sayfasından yeni eklenen masaya rezervasyon yapıldı");
+	await guest.locator(".whereabouts .pin", { hasText: "01" }).waitFor();
+	const link = guest.url();
+	await guest.goto(`${base}/rezervasyonlarim`);
+	await guest.getByRole("link", { name: "Ayrıntılar" }).click();
+	assert.equal(guest.url(), link);
+	ok("   Onayda masa planda görünüyor; rezervasyon bu cihazın listesinden açılıyor");
 	const portal = await get(guest, `/public/r/${a.place.slug}`);
 	const day = new Date(Date.parse(`${portal.today}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
 	await owner.goto(`${base}/studio/rezervasyonlar?gun=${day}`);
@@ -195,9 +203,11 @@ if (phase === "servis") {
 	await guest.goto(`${base}/t/${qr}`);
 	await guest.getByLabel("Dört haneli masa kodu").fill(code);
 	await guest.getByRole("button", { name: "Masaya katıl" }).click();
-	await guest.getByRole("button", { name: "Sepete ekle" }).click();
+	await guest.getByRole("button", { name: "Izgara levrek, Sepete ekle" }).click();
+	await guest.getByRole("link", { name: /Izgara levrek/ }).click();
+	await guest.getByRole("button", { name: "Sepete ekle" }).waitFor();
 	await guest.screenshot({ path: `${out}/urun.png` });
-	await guest.getByRole("link", { name: "Masam" }).click();
+	await guest.getByRole("link", { name: /Siparişi gözden geçir/ }).click();
 	await guest.getByRole("button", { name: /Siparişi gönder/ }).click();
 	await guest.getByText("Siparişiniz mutfağa iletildi").waitFor();
 	await guest.getByRole("button", { name: "Hesap iste" }).click();
