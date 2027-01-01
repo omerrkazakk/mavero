@@ -1,0 +1,19 @@
+# PostgreSQL yerel olarak kurulu değilse MAVERO_BASLAT.bat bu servisi kullanır.
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mavero
+      POSTGRES_PASSWORD: ${MAVERO_DB_PASSWORD:?.env dosyası eksik}
+      POSTGRES_DB: mavero
+    ports:
+      - "127.0.0.1:${MAVERO_DB_PORT:-5433}:5432"
+    volumes:
+      - mavero-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mavero"]
+      interval: 3s
+      retries: 20
+volumes:
+  mavero-data:

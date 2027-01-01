@@ -10,3 +10,11 @@ __pycache__/
 *.sqlite3-*
 
 *.tsbuildinfo
+
+.env.*
+!.env.example
+.data/
+.run/
+.tmp/
+backend/.qa-*/
+frontend/test-results/
