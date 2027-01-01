@@ -1,41 +1,51 @@
 # Mavero
 
-Restoranınızın her anı, tek bir yerde. Sprint 01 yerel geliştirme demosu: React, FastAPI, SQLite ve WebGL restoran planı. **Üretime hazır değildir; kimlik doğrulama ve kiracı izolasyonu yoktur. Gerçek müşteri verisi kullanmayın.**
+Restoranlar için 3D salon tasarımı, masa seçerek rezervasyon, dijital menü, masadan sipariş, mutfak, servis ve kasa. Birden çok işletme, restoran ve şube aynı kurulumda birbirinden ayrı çalışır.
 
-## Başlatma
+## Başlatma (Windows)
 
-İki PowerShell terminali açın:
+`MAVERO_BASLAT.bat` dosyasına çift tıklayın. İlk açılışta bağımlılıkları kurar, bu klasöre özel bir PostgreSQL kümesi ve rastgele parola oluşturur, şemayı günceller, arayüzü derler ve tarayıcıyı açar. Sonraki açılışlarda yalnızca eksik olanı yapar; kayıtları sıfırlamaz. Zaten çalışıyorsa ikinci kopya açmaz.
+
+Durdurmak için `MAVERO_DURDUR.bat`. Yalnızca Mavero'nun kendi başlattığı süreçleri kapatır, kayıtlar kalır.
+
+Gerekenler: Python 3.11 veya üstü, Node.js 20.19 veya üstü, PostgreSQL 15 veya üstü (yalnızca programları kullanılır; var olan PostgreSQL hizmetinize dokunulmaz).
+
+Varsayılan adres `http://127.0.0.1:5173`. Port doluysa Mavero o programı kapatmaz, sıradaki boş porta geçer ve adresi pencereye yazar. Sorun olursa günlükler `.run` klasöründedir.
+
+## İlk kullanım
+
+1. **Hesap aç** sayfasından hesabınızı oluşturun.
+2. **Yeni işletme oluştur** ile boş başlayın ya da **Örnek işletmeyi yükle** ile Vento'yu deneyin. Örnek işletme panelde açıkça belirtilir, kendi işletmenize karışmaz.
+3. Tasarım stüdyosunda salonu kurun, **Kaydet** ve **Yayınla** deyin. Misafirler yalnızca yayınlanmış planı görür.
+
+Sayfaların tamamı, rolleri ve bilinen eksikleri: [docs/PAGES.md](docs/PAGES.md).
+
+## Geliştirme
 
 ```powershell
-cd C:\Users\EXCALIBUR\mavero\backend
-pip install -r requirements.txt
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+cd backend
+.venv\Scripts\python -m uvicorn app.main:app --port 8000 --reload
 ```
 
 ```powershell
-cd C:\Users\EXCALIBUR\mavero\frontend
-npm.cmd ci
+cd frontend
 npm.cmd run dev
 ```
 
-`http://127.0.0.1:5173/welcome` tanıtım, `/login` demo giriş, `/` çalışma alanıdır. `http://127.0.0.1:8000/docs` API belgeleridir. SQLite dosyası ilk açılışta `backend/mavero-dev.sqlite3` konumunda oluşturulur, Git'e eklenmez. Test: `cd backend; python -m pytest -q`.
+`MAVERO_API_PORT` arayüzün bağlanacağı API portunu değiştirir. Veritabanı adresi `.env` içindeki `DATABASE_URL` değeridir; örnek için `.env.example`. SQLite de çalışır, ancak çakışma kısıtını veritabanı seviyesinde vermez ve üretimde kullanılmamalıdır.
 
-[İlerleme ve eksikler](docs/PROGRESS.md) · [Test raporu](docs/TEST_REPORT.md)
+Testler:
 
-## Immersive Experience önizlemesi
+```powershell
+cd backend; python -m pytest
+```
 
-Sunucular çalışırken `http://127.0.0.1:5173/immersive` adresini açın. Restoran, menü ve Studio önizlemeleri buradan birbirine bağlıdır. Üç gerçek 3D tarama ve örnek sepet yereldir; sipariş veya ödeme göndermez. [Görsel inceleme ve eksikler](docs/IMMERSIVE_REVIEW.md).
+```powershell
+cd frontend; npm.cmd run build; npm.cmd run lint; node scripts/pages.mjs --check
+```
 
-## Görsel onay önizlemesi
+Uçtan uca senaryo, çalışan uygulamaya karşı `frontend` klasöründen sırayla `node tests/e2e.mjs kur`, `servis`, `dogrula` ile çalışır. Gerçek kayıt oluşturduğu için `MAVERO_DATABASE=mavero_e2e` ile açılmış ayrı bir veritabanında kullanın.
 
-| Ekran | Yerel adres |
-| --- | --- |
-| Sinematik açılış ve kaydırmalı anlatım | http://127.0.0.1:5173/welcome |
-| İşletme paneli ve masa yakın görünümü | http://127.0.0.1:5173/ |
-| Misafir rezervasyonu | http://127.0.0.1:5173/reserve |
-| Yemek menüsü | http://127.0.0.1:5173/guest/menu |
-| Yerel demo masa ve adisyon | http://127.0.0.1:5173/guest/table |
+## Belgeler
 
-Panelde numaralı masaya dokunmak canlı 3D incelemeyi başlatır. Menüde **360° incele** ürün taramasını açar. **Masada gör** destek bildiren cihazlarda görünür. Adisyon ve servis talepleri sekmenin demo oturumunda tutulur. Geliştirme API’si loopback üzerinde örnek verilerle kullanılmalıdır.
-
-Frontend doğrulamaları `npm run build` ve `npm run lint` ile çalışır. İki sunucu açıkken `node approved-flow.mjs` etkileşimleri, `node approved-review.mjs final` beş çözünürlüğü kontrol eder. Kurulu Chromium farklı konumdaysa `CHROME_PATH` ile belirtilebilir. Akış testi örnek rezervasyon oluşturup iptal eder. [Ekran görüntüleri ve değerlendirme](docs/APPROVED_VISUAL_REVIEW.md).
+[Mimari](docs/ARCHITECTURE.md), [Güvenlik](docs/SECURITY.md), [Tasarım sistemi](docs/DESIGN_SYSTEM.md), [İlerleme ve eksikler](docs/PROGRESS.md), [Test raporu](docs/TEST_REPORT.md), [Yol haritası](docs/ROADMAP.md), [Kaynaklar ve lisanslar](docs/THIRD_PARTY.md)

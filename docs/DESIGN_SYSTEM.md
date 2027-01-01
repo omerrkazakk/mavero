@@ -1,7 +1,16 @@
-# Mavero tasarım sistemi 2.0
+# Mavero tasarım sistemi
 
-Seçim: Architectural Luxury ile Modern Operations birleşimi. Koyu orman navigasyonu (#202c27), kırık beyaz yüzey (#fffefa), sıcak taş zemin (#f2f1eb), bakır vurgu (#a45c35), orman yeşili işlem rengi (#294d3d). Değerler CSS özel değişkenlerinde tanımlıdır.
+| Renk | Değer | Kullanım |
+|---|---|---|
+| Orman | `#14201B`, `#101A15` | Gezinme, operasyon ekranları, 3D zemin |
+| Kağıt | `#F4F0E7`, `#F5F3ED` | Yönetim ve misafir zemini |
+| Bakır | `#B87546` | Vurgu; yazı taşıyan düğmelerde okunaklılık için koyu tonu |
+| Altın | `#D6A66D` | Koyu zeminde vurgu |
 
-Özgün M sembolü, masa planında ritmik çizgileri çağrıştıran tek çizgili bir SVG'dir; koyu zemin üzerinde kum rengi ve açık zemin için koyu sürüm kullanılır. Favicon aynı biçimi taşır. Editoryal başlıklarda Georgia, arayüzde sistem sans ailesi kullanılır. Lucide ikonları işlemleri destekler. Durumlar renk ve metinle ifade edilmelidir. Koyu tema, azaltılmış hareket ve görünür odak korunur.
+Yazı: platformda Figtree, misafir ekranlarında başlık ve içerik için Source Serif 4.
 
-Müşteri deneyimi için Hospitality yönü araştırıldı; henüz uygulanmadı.
+- Ortak değişkenler ve bileşenler: `frontend/src/styles/base.css`, `frontend/src/ui`.
+- Yönetim sayfaları tek kabuğu (`pages/studio/Shell.tsx`) paylaşır. Operasyon ve misafir ekranlarının düzeni ayrı, dili aynıdır.
+- Restoran markası yalnızca misafir ekranlarını etkiler. Seçilen rengin yazı karşıtlığı yetersizse otomatik koyulaştırılır veya açılır.
+- Durumlar renkle birlikte metinle de verilir. Klavye odağı görünür, azaltılmış hareket tercihi uygulanır.
+- Yükleme: ilk açılışta markalı ekran, sayfa geçişinde mevcut ekran korunur, veri gelirken iskelet görünür, hata olursa yeniden deneme sunulur. Yapay bekleme ve sahte yüzde yoktur.

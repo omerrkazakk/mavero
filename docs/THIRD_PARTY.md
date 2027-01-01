@@ -44,3 +44,10 @@ Yemek taramalarının yazarları menünün içerik ayrıntılarındaki kaynak ba
 React 19, Three.js 0.180.0, Fiber 9.8.2 ve Drei 10.7.9 birlikte derlendi. Kamera için Drei'nin kullandığı [camera-controls 3.1.2](https://github.com/yomotsu/camera-controls) kullanıldı. Three.js, Fiber, Drei, Camera Controls, Motion ve glTF Transform MIT lisanslıdır. GSAP 3.15.1 ve ScrollTrigger, [GSAP Standard License](https://gsap.com/standard-license/) kapsamındadır. Model-viewer 4.3'ün npm eş bağımlılığı Three.js 0.183 ister. Tarayıcı dağıtımı ayrı yüklendiği için R3F'nin Three.js sürümü korunur. Tarayıcı doğrulaması Apache-2.0 lisanslı Playwright ile yapıldı.
 
 Anthropic ve OpenAI skill katalogları, UI UX Pro Max, pmndrs/postprocessing, glTF Transform, GSAP, Motion, model-viewer ve Playwright depoları değerlendirildi. Yeni bir tasarım skill'i veya Blender eklentisi kurulmadı. Bu dalda mobilya taramaları, instancing, HDR, doku haritaları ve Three.js tone mapping kullanıldı. Blender ile modellenmiş özel bir restoran dosyası üretilmedi. Yemek hazırlama ve mobilya dönüştürme işlemleri `frontend/prepare-dish.mjs` ve `frontend/prepare-furniture.mjs` içinde bulunur.
+
+## Sürüm 1.0.0 eklemeleri
+
+- Yazı tipleri: Figtree ve Source Serif 4, SIL Open Font License 1.1 (`@fontsource-variable`).
+- React Router, TanStack Query: MIT. uqr (QR kodu): MIT. GSAP: Standard License.
+- `public/images/scenes/`: Mavero'nun kendi 3D sahnesinden alınan görüntüler.
+- 3dqrmenu.com ve menu-3d.com yalnızca incelendi; kod, görsel veya metin alınmadı.

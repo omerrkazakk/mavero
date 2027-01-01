@@ -1,9 +1,13 @@
-# Yol haritas?
+# Yol haritası
 
-1. Ke?if ve altyap?.
-2. Kimlik do?rulama, kirac? izolasyonu ve g?venli rezervasyon.
-3. Ger?ek 3D sahne ve 2D alternatif.
-4. Misafir rezervasyonu.
-5. Sipari?, mutfak, servis ve adisyon.
-6. Edit?r ve analiz.
-7. G?venlik, eri?ilebilirlik ve u?tan uca do?rulama.
+Tamamlanan: çok işletmeli yapı, roller, PostgreSQL ve çakışma kısıtı, 3D tasarım stüdyosu, misafir rezervasyonu, menü, masadan sipariş, mutfak, servis, kasa kaydı, raporlar, tek tıkla başlatma.
+
+Sırada:
+
+1. E-posta: doğrulama, parola sıfırlama, rezervasyon onayı
+2. SMS veya WhatsApp bildirimi (sağlayıcı hesabı gerekir)
+3. İnternetten ödeme ve ön ödeme (ödeme kuruluşu sözleşmesi gerekir)
+4. HTTPS ile yayın, yedekleme ve izleme
+5. WebSocket ile anlık güncelleme
+6. Dışarıdan 3D mobilya modeli yükleme
+7. Rapor dışa aktarma
