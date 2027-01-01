@@ -13,7 +13,7 @@ export default function Customers() {
 	const q = query.get("q") ?? "";
 	const list = useApi<Customer[]>(`${base}/customers${q && `?q=${encodeURIComponent(q)}`}`, { placeholderData: (o) => o });
 	const [row, edit] = useState<Customer | null>(null);
-	const save = useAction((body: object) => api(`${base}/customers/${row?.id}`, { method: "PUT", body }), { done: "Müşteri kaydedildi", then: () => edit(null) });
+	const save = useAction((body: object) => api(`${base}/customers/${row?.id}`, { method: "PUT", body }), { done: "Müşteri kaydedildi", after: () => edit(null) });
 	return (
 		<>
 			<PageHead title="Müşteriler" text="Rezervasyon yapan misafirler telefon numarasıyla tek kayıtta toplanır."><input className="control" type="search" aria-label="Müşteri ara" placeholder="Ad veya telefon" value={q} onChange={(e) => setQuery(e.target.value ? { q: e.target.value } : {}, { replace: true })} /></PageHead>

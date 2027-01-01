@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -p . && vite build",
-    "lint": "biome lint src"
+    "lint": "biome lint src",
+    "pages": "node scripts/pages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.1",

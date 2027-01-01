@@ -18,7 +18,7 @@ type Values = {
 const DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 const TABS = [["marka", "Marka"], ["iletisim", "İletişim ve saatler"], ["rezervasyon", "Rezervasyon kuralları"], ["subeler", "Şubeler"], ["hesap", "Hesabım"]] as const;
 function BranchDialog({ branch, path, title, onClose }: { branch?: Branch; path: string; title: string; onClose: () => void }) {
-	const save = useAction((body: object) => api(path, { method: branch ? "PUT" : "POST", body }), { refresh: ["restaurants", "auth"], done: "Kaydedildi", then: onClose });
+	const save = useAction((body: object) => api(path, { method: branch ? "PUT" : "POST", body }), { refresh: ["restaurants", "auth"], done: "Kaydedildi", after: onClose });
 	return <Dialog title={title} onClose={onClose}><form className="form" onSubmit={(e) => { e.preventDefault(); save.mutate(Object.fromEntries(new FormData(e.currentTarget))); }}>
 		<Field label="Ad" name="name" defaultValue={branch?.name} minLength={2} maxLength={120} required autoFocus />
 		<Field label="Adres" name="address" defaultValue={branch?.address} maxLength={300} />
@@ -28,7 +28,7 @@ function BranchDialog({ branch, path, title, onClose }: { branch?: Branch; path:
 }
 function Password() {
 	const [done, set] = useState(0);
-	const save = useAction((body: object) => api("/auth/password", { body }), { refresh: [], done: "Parolanız değişti. Diğer cihazlardaki oturumlar kapatıldı.", then: () => set(done + 1) });
+	const save = useAction((body: object) => api("/auth/password", { body }), { refresh: [], done: "Parolanız değişti. Diğer cihazlardaki oturumlar kapatıldı.", after: () => set(done + 1) });
 	return <form key={done} className="panel form narrow" onSubmit={(e) => { e.preventDefault(); save.mutate(Object.fromEntries(new FormData(e.currentTarget))); }}>
 		<h2>Parolayı değiştir</h2>
 		<Field label="Şimdiki parola" name="current" type="password" autoComplete="current-password" required />

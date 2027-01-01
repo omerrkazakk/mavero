@@ -1147,3 +1147,16 @@
 		width: 100%;
 	}
 }
+.devpages {
+	min-height: 100dvh;
+	background: var(--paper);
+	padding: 30px clamp(14px, 4vw, 60px);
+	display: grid;
+	gap: 18px;
+}
+.devpages h1 {
+	font-size: 36px;
+}
+.devpages td a {
+	text-decoration: underline;
+}

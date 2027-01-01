@@ -72,7 +72,7 @@ export function TableGlow({ object: o, color = "#ffcf8f" }: { object: SceneObjec
 		else {
 			const path = new T.CurvePath<T.Vector3>();
 			const c = [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, z]) => new T.Vector3(x, 0, z));
-			c.forEach((v, i) => path.add(new T.LineCurve3(v, c[(i + 1) % 4])));
+			for (const [i, v] of c.entries()) path.add(new T.LineCurve3(v, c[(i + 1) % 4]));
 			curve = path;
 		}
 		return new T.TubeGeometry(curve, 96, 0.013, 6, true);

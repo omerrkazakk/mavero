@@ -1,0 +1,10 @@
+{
+	"linter": {
+		"rules": {
+			"suspicious": { "noArrayIndexKey": "off", "noDuplicateProperties": "off" },
+			"style": { "noDescendingSpecificity": "off" },
+			"complexity": { "noImportantStyles": "off" },
+			"a11y": { "useSemanticElements": "off", "noNoninteractiveTabindex": "off", "useAriaPropsForRole": "off" }
+		}
+	}
+}

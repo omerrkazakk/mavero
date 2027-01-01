@@ -63,7 +63,7 @@ export class Workshop {
 		return m;
 	}
 	private tex(i: number, x = 1, y = 1, color = false) {
-		const t = i === 0 ? faded(this.assets.maps[0]) : this.assets.maps[i].clone();
+		const t = i === 0 ? faded(this.assets.maps[0], 0.62, 1.18) : i === 3 ? faded(this.assets.maps[3], 0.55, 1.1) : this.assets.maps[i].clone();
 		t.wrapS = t.wrapT = T.RepeatWrapping;
 		t.repeat.set(x, y);
 		t.anisotropy = 8;
@@ -72,7 +72,7 @@ export class Workshop {
 		return t;
 	}
 	walnut = () =>
-		this.mat("walnut", () => ({ map: this.tex(3, 1, 1, true), normalMap: this.tex(4), roughnessMap: this.tex(5), color: new T.Color(2.1, 1.85, 1.55), roughness: 0.58 }));
+		this.mat("walnut", () => ({ map: this.tex(3, 1, 1, true), normalMap: this.tex(4), roughnessMap: this.tex(5), color: new T.Color(1.5, 1.52, 1.34), roughness: 0.7, envMapIntensity: 0.7 }));
 	darkwood = () => this.mat("darkwood", () => ({ color: "#4a3022", roughness: 0.55 }));
 	iron = () => this.mat("iron", () => ({ color: "#232825", metalness: 0.55, roughness: 0.5 }));
 	brass = () => this.mat("brass", () => ({ color: "#c79a5b", metalness: 0.85, roughness: 0.32 }));
@@ -103,7 +103,7 @@ export class Workshop {
 	floor(surface: string, w: number, d: number) {
 		return this.mat(`floor-${surface}-${w}-${d}`, () => {
 			if (surface === "parquet")
-				return { map: this.tex(0, w / 2.6, d / 2.6, true), normalMap: this.tex(1, w / 2.6, d / 2.6), roughnessMap: this.tex(2, w / 2.6, d / 2.6), color: "#c9b7a2", roughness: 1, normalScale: new T.Vector2(0.35, 0.35), envMapIntensity: 0.6 };
+				return { map: this.tex(0, w / 2.6, d / 2.6, true), normalMap: this.tex(1, w / 2.6, d / 2.6), color: "#c9b7a2", roughness: 0.88, normalScale: new T.Vector2(0.35, 0.35), envMapIntensity: 0.6 };
 			if (surface === "oak")
 				return { map: this.tex(3, w / 1.5, d / 1.5, true), normalMap: this.tex(4, w / 1.5, d / 1.5), color: new T.Color(2, 1.8, 1.55), roughness: 0.72 };
 			return { map: paving(surface, w, d), roughness: surface === "tile" ? 0.45 : 0.92 };
@@ -225,6 +225,7 @@ export class Workshop {
 			for (const k of [-0.16, 0.16]) p.put(this.brass(), box(0.012, 0.005, 0.17).translate(k, 0.003, 0.01), set);
 			p.put(this.glass(), lathe([[0, 0], [0.032, 0.002], [0.005, 0.008], [0.004, 0.085], [0.034, 0.115], [0.039, 0.15], [0.033, 0.19]], 16).translate(0.13, 0, -0.14), set);
 		}
+		if (o.props.bare) return;
 		p.add(this.ceramic(), lathe([[0, 0], [0.035, 0], [0.05, 0.05], [0.042, 0.1], [0.022, 0.13], [0.027, 0.15]], 20), -0.07, h, 0.02);
 		leaves(p, this.sage(), 26, 0.1, 0.17, -0.07, h + 0.13, 0.02, 0.055, 5);
 		leaves(p, this.flower(), 9, 0.07, 0.1, -0.07, h + 0.2, 0.02, 0.05, 9);
@@ -408,14 +409,14 @@ const box = (w: number, h: number, d: number) => new T.BoxGeometry(w, h, d);
 const soft = (w: number, h: number, d: number) => new RoundedBoxGeometry(w, h, d, 4, Math.min(0.07, w / 2.1, h / 2.1, d / 2.1));
 const lathe = (points: number[][], segments: number) => new T.LatheGeometry(points.map(([x, y]) => new T.Vector2(x, y)), segments);
 
-/** Parke taramasının doygunluğunu düşürür; salonun diğer renkleriyle dengeler. */
-function faded(source: T.Texture) {
+/** Ahşap taramalarının doygunluğunu düşürür; salonun diğer renkleriyle dengeler. */
+function faded(source: T.Texture, saturation: number, light: number) {
 	const image = source.image as HTMLImageElement;
 	const c = document.createElement("canvas");
 	c.width = image.width;
 	c.height = image.height;
 	const g = c.getContext("2d") as CanvasRenderingContext2D;
-	g.filter = "saturate(.62) brightness(1.18)";
+	g.filter = `saturate(${saturation}) brightness(${light})`;
 	g.drawImage(image, 0, 0);
 	return new T.CanvasTexture(c);
 }

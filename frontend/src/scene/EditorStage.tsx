@@ -6,7 +6,8 @@ import type { Hall, SceneObject } from "../lib/types";
 import { no } from "../lib/format";
 import { extent } from "./catalog";
 import { HallScene, TableGlow, ZoneNode } from "./HallScene";
-import { calm, fitDistance, Labels, lowPower } from "./Stage";
+import { calm, lowPower } from "../lib/device";
+import { fitDistance, Labels } from "./Stage";
 
 export type Tool = "select" | "move" | "rotate" | "scale";
 export type FloorPoint = (clientX: number, clientY: number) => { x: number; z: number; inside: boolean } | null;

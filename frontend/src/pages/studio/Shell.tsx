@@ -136,7 +136,7 @@ function Layout() {
 	const kind = useNavigationType();
 	const client = useQueryClient();
 	const navigate = useNavigate();
-	const logout = useAction(() => api("/auth/logout", { method: "POST" }), { refresh: [], then: () => { navigate("/giris"); client.clear(); } });
+	const logout = useAction(() => api("/auth/logout", { method: "POST" }), { refresh: [], after: () => { navigate("/giris"); client.clear(); } });
 	// biome-ignore lint/correctness/useExhaustiveDependencies: sayfa değişince mobil menü kapanır
 	useEffect(() => showRail(false), [location.pathname]);
 	const title = NAV.find((n) => n && `/studio${n[0] && `/${n[0]}`}` === location.pathname.replace(/\/$/, ""))?.[1] ?? "Mavero";

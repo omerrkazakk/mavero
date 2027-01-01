@@ -38,7 +38,7 @@ export function Login() {
 	const [error, setError] = useState("");
 	const login = useAction((body: Record<string, string>) => api<Profile>("/auth/login", { body }), {
 		refresh: [],
-		then: (profile) => {
+		after: (profile) => {
 			client.setQueryData(["auth", "me"], profile);
 			navigate(safe(query.get("sonra")) ?? homeOf(profile.places[0]), { replace: true });
 		},
@@ -61,7 +61,7 @@ export function Register() {
 	const [error, setError] = useState("");
 	const register = useAction((body: Record<string, string>) => api<Profile>("/auth/register", { body }), {
 		refresh: [],
-		then: (profile) => {
+		after: (profile) => {
 			client.setQueryData(["auth", "me"], profile);
 			navigate("/kurulum", { replace: true });
 		},
@@ -85,7 +85,7 @@ export function Setup() {
 	const [blank, setBlank] = useState(false);
 	const create = useAction((body: Record<string, string> | null) => api<{ branch_id: string }>(body ? "/businesses" : "/businesses/sample", { method: "POST", body: body ?? undefined }), {
 		refresh: ["auth"],
-		then: async ({ branch_id }) => {
+		after: async ({ branch_id }) => {
 			rememberBranch(branch_id);
 			await me.refetch();
 			navigate("/studio");

@@ -3,13 +3,11 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { CameraControls } from "@react-three/drei";
 import * as T from "three";
 import type { Hall, SceneObject, TableState } from "../lib/types";
+import { calm, lowPower } from "../lib/device";
 import { no } from "../lib/format";
 import { HallScene, TableGlow } from "./HallScene";
 import { seats } from "./catalog";
 import type { Command, VenueProps } from "./Venue";
-
-export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-export const lowPower = () => matchMedia("(max-width: 700px)").matches || (navigator.hardwareConcurrency ?? 8) < 4;
 
 /** Salonun tamamını kadraja sığdıran uzaklık */
 export function fitDistance(hall: Hall, aspect: number, fov: number) {

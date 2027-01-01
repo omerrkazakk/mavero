@@ -36,7 +36,7 @@ export function BookingDialog({ onClose, tableId, day, existing }: { onClose: ()
 	const wanted = tables.data?.find((t) => t.id === table);
 	const save = useAction(
 		(body: object) => api<Reservation>(`${base}/reservations${existing ? `/${existing.id}` : ""}`, { method: existing ? "PUT" : "POST", body }),
-		{ done: (r) => (existing ? "Rezervasyon güncellendi" : `Masa ${no(r.table_number)} ayrıldı`), then: onClose },
+		{ done: (r) => (existing ? "Rezervasyon güncellendi" : `Masa ${no(r.table_number)} ayrıldı`), after: onClose },
 	);
 	const change = (patch: Partial<typeof slot>) => set({ ...slot, ...patch });
 	return (

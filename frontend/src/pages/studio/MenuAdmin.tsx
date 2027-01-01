@@ -10,8 +10,8 @@ import { Upload } from "../../ui/Upload";
 
 const both = { refresh: ["restaurants", "branches"] };
 function CategoryDialog({ root, category, onClose }: { root: string; category?: MenuCategory; onClose: () => void }) {
-	const save = useAction((body: object) => api(`${root}/categories${category ? `/${category.id}` : ""}`, { method: category ? "PUT" : "POST", body }), { ...both, done: "Kategori kaydedildi", then: onClose });
-	const drop = useAction(() => api(`${root}/categories/${category?.id}`, { method: "DELETE" }), { ...both, done: "Kategori kaldırıldı", then: onClose });
+	const save = useAction((body: object) => api(`${root}/categories${category ? `/${category.id}` : ""}`, { method: category ? "PUT" : "POST", body }), { ...both, done: "Kategori kaydedildi", after: onClose });
+	const drop = useAction(() => api(`${root}/categories/${category?.id}`, { method: "DELETE" }), { ...both, done: "Kategori kaldırıldı", after: onClose });
 	return <Dialog title={category ? "Kategoriyi düzenle" : "Kategori ekle"} onClose={onClose}><form className="form" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); save.mutate({ name: f.get("name"), sort: Number(f.get("sort")) }); }}>
 		<Field label="Kategori adı" name="name" defaultValue={category?.name} minLength={2} maxLength={100} required autoFocus />
 		<Field label="Menüdeki sırası" name="sort" type="number" min={0} max={999} defaultValue={category?.sort ?? 0} required />
@@ -21,8 +21,8 @@ function CategoryDialog({ root, category, onClose }: { root: string; category?: 
 function ItemDialog({ root, item, categories, category, onClose }: { root: string; item?: MenuItem; categories: MenuCategory[]; category: string; onClose: () => void }) {
 	const { place } = useWorkspace();
 	const [media, set] = useState({ image_url: item?.image_url ?? "", model_url: item?.model_url ?? "", available: item?.available ?? true });
-	const save = useAction((body: object) => api(`${root}/items${item ? `/${item.id}` : ""}`, { method: item ? "PUT" : "POST", body }), { ...both, done: "Ürün kaydedildi", then: onClose });
-	const drop = useAction(() => api(`${root}/items/${item?.id}`, { method: "DELETE" }), { ...both, done: "Ürün menüden kaldırıldı", then: onClose });
+	const save = useAction((body: object) => api(`${root}/items${item ? `/${item.id}` : ""}`, { method: item ? "PUT" : "POST", body }), { ...both, done: "Ürün kaydedildi", after: onClose });
+	const drop = useAction(() => api(`${root}/items/${item?.id}`, { method: "DELETE" }), { ...both, done: "Ürün menüden kaldırıldı", after: onClose });
 	return <Dialog wide title={item ? "Ürünü düzenle" : "Ürün ekle"} onClose={onClose}><form className="form" onSubmit={(e) => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.currentTarget)); save.mutate({ ...f, sort: Number(f.sort), price: String(f.price).replace(",", "."), ...media }); }}>
 		<div className="cols"><Field label="Ürün adı" name="name" defaultValue={item?.name} minLength={2} maxLength={100} required autoFocus /><Select label="Kategori" name="category_id" defaultValue={item?.category_id ?? category}>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></div>
 		<Area label="Açıklama" name="description" maxLength={600} defaultValue={item?.description} />

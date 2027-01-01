@@ -16,8 +16,8 @@ export function HallDialog({ hall, onClose, onSaved }: { hall?: Hall; onClose: (
 	const { base } = useWorkspace();
 	const floors = useApi<Floor[]>(`${base}/floors`);
 	const [sure, ask] = useState(false);
-	const save = useAction((body: object) => api<{ id: string }>(`${base}/halls${hall ? `/${hall.id}` : ""}`, { method: hall ? "PUT" : "POST", body }), { refresh: [], done: hall ? "Salon güncellendi" : "Salon eklendi", then: (r) => onSaved(undefined, hall ? undefined : r.id) });
-	const drop = useAction(() => api(`${base}/halls/${hall?.id}`, { method: "DELETE" }), { refresh: [], done: "Salon plandan kaldırıldı", then: () => onSaved(hall?.id) });
+	const save = useAction((body: object) => api<{ id: string }>(`${base}/halls${hall ? `/${hall.id}` : ""}`, { method: hall ? "PUT" : "POST", body }), { refresh: [], done: hall ? "Salon güncellendi" : "Salon eklendi", after: (r) => onSaved(undefined, hall ? undefined : r.id) });
+	const drop = useAction(() => api(`${base}/halls/${hall?.id}`, { method: "DELETE" }), { refresh: [], done: "Salon plandan kaldırıldı", after: () => onSaved(hall?.id) });
 	if (sure) return <Confirm title={`${hall?.name} kaldırılsın mı?`} text="Salon ve içindeki objeler taslaktan çıkar. Geçmiş rezervasyon kayıtları korunur. Misafirler değişikliği planı yayınladığınızda görür." action="Salonu kaldır" busy={drop.isPending} onYes={() => drop.mutate()} onClose={() => ask(false)} />;
 	return (
 		<Dialog title={hall ? "Salonu düzenle" : "Salon ekle"} onClose={onClose}>
@@ -46,8 +46,8 @@ export function HallDialog({ hall, onClose, onSaved }: { hall?: Hall; onClose: (
 }
 function FloorDialog({ floor, onClose }: { floor?: Floor; onClose: () => void }) {
 	const { base } = useWorkspace();
-	const save = useAction((body: object) => api(`${base}/floors${floor ? `/${floor.id}` : ""}`, { method: floor ? "PUT" : "POST", body }), { done: floor ? "Kat güncellendi" : "Kat eklendi", then: onClose });
-	const drop = useAction(() => api(`${base}/floors/${floor?.id}`, { method: "DELETE" }), { done: "Kat kaldırıldı", then: onClose });
+	const save = useAction((body: object) => api(`${base}/floors${floor ? `/${floor.id}` : ""}`, { method: floor ? "PUT" : "POST", body }), { done: floor ? "Kat güncellendi" : "Kat eklendi", after: onClose });
+	const drop = useAction(() => api(`${base}/floors/${floor?.id}`, { method: "DELETE" }), { done: "Kat kaldırıldı", after: onClose });
 	return (
 		<Dialog title={floor ? "Katı düzenle" : "Kat ekle"} onClose={onClose}>
 			<form className="form" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); save.mutate({ name: f.get("name"), level: Number(f.get("level")) }); }}>

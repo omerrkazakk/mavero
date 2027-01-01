@@ -21,7 +21,7 @@ def test_table_from_open_to_paid(ready):
     assert ready.http.post(f"{ready.url}/tables/{ready.one}/open", json={"guests": 2}).status_code == 409
     wrong = f"{(int(tab['join_code']) + 1) % 10000:04d}"
     assert guest.post("/api/guest/join", json={"qr": code, "code": wrong}).status_code == 422
-    assert guest.get("/api/guest/session").status_code == 401
+    assert guest.get("/api/guest/session").json() is None
     assert guest.post("/api/guest/join", json={"qr": code, "code": tab["join_code"]}).status_code == 200
     body = {"lines": [{"item_id": item, "quantity": 2}], "key": uuid.uuid4().hex}
     assert guest.post("/api/guest/orders", json=body).json()["total"] == "241.00"
@@ -42,7 +42,7 @@ def test_table_from_open_to_paid(ready):
     for status in ("preparing", "ready", "served"):
         assert ready.http.post(step, json={"status": status}).status_code == 200
     assert ready.http.post(f"{url}/close").status_code == 200
-    assert guest.get("/api/guest/session").status_code == 401
+    assert guest.get("/api/guest/session").json() is None
     today = (tomorrow()).isoformat()
     report = ready.http.get(f"{ready.url}/reports", params={"start": "2026-12-20", "end": today}).json()
     assert (report["revenue"], report["methods"], report["closed_tabs"]) == ("241.00", {"cash": "41.00", "card": "200.00"}, 1)

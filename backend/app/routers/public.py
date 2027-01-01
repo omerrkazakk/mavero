@@ -236,20 +236,31 @@ def join(data: Join, db: Db, request: Request, response: Response):
     return {"ok": True}
 
 
-def guest_session(db: Db, mavero_table: Annotated[str | None, Cookie()] = None) -> TableSession:
+def find_session(db: Db, mavero_table: Annotated[str | None, Cookie()] = None) -> TableSession | None:
     if mavero_table:
         row = db.scalar(select(TableSession).join(GuestToken, GuestToken.session_id == TableSession.id).where(
             GuestToken.token_hash == token_hash(mavero_table)))
         if row and not row.closed_at:
             return row
-    raise HTTPException(401, "Açık masa oturumu yok")
+    return None
+
+
+def guest_session(row: Annotated[TableSession | None, Depends(find_session)]) -> TableSession:
+    if not row:
+        raise HTTPException(401, "Açık masa oturumu yok")
+    return row
 
 
 Guest = Annotated[TableSession, Depends(guest_session)]
 
 
 @router.get("/guest/session")
-def table_session(db: Db, session: Guest):
+def current_session(db: Db, session: Annotated[TableSession | None, Depends(find_session)]):
+    """Masaya bağlı olmamak misafir için olağandır; hata yerine boş yanıt döner."""
+    return table_session(db, session) if session else None
+
+
+def table_session(db, session: TableSession):
     branch = db.get(Branch, session.branch_id)
     pending = db.scalars(select(ServiceRequest).where(
         ServiceRequest.session_id == session.id, ServiceRequest.done_at.is_(None)).order_by(ServiceRequest.created_at))

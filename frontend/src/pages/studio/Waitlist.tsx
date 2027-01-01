@@ -8,7 +8,7 @@ type Entry = { id: string; name: string; phone: string; guests: number; note: st
 export default function Waitlist() {
 	const { base } = useWorkspace();
 	const list = useApi<Entry[]>(`${base}/waitlist`, { refetchInterval: 10_000 });
-	const add = useAction(({ body }: { body: object; form: HTMLFormElement }) => api(`${base}/waitlist`, { body }), { done: "Grup listeye eklendi", then: (_, { form }) => form.reset() });
+	const add = useAction(({ body }: { body: object; form: HTMLFormElement }) => api(`${base}/waitlist`, { body }), { done: "Grup listeye eklendi", after: (_, { form }) => form.reset() });
 	const seat = useAction(({ id, table_id }: { id: string; table_id: string }) => api<{ table_number: string; join_code: string }>(`${base}/waitlist/${id}/seat`, { body: { table_id } }), { done: (r) => `Masa ${no(r.table_number)} açıldı. Misafir kodu ${r.join_code}` });
 	const drop = useAction((id: string) => api(`${base}/waitlist/${id}/cancel`, { method: "POST" }), { done: "Grup listeden çıkarıldı" });
 	return (

@@ -22,7 +22,7 @@ function Bars({ title, data, show }: { title: string; data: { label: string; val
 		<section className="panel bars">
 			<h2>{title}</h2>
 			{max > 0 ? <div className="plot"><span className="max num">{show(max)}</span>{data.map((d, i) => (
-				<div key={d.label} tabIndex={0} aria-label={`${d.label}: ${show(d.value)}`}><i style={{ height: `${(d.value / max) * 100}%` }} /><em>{d.label}<b>{show(d.value)}</b></em>{i % every === 0 && <small>{d.label}</small>}</div>
+				<div key={d.label} role="img" tabIndex={0} aria-label={`${d.label}: ${show(d.value)}`}><i style={{ height: `${(d.value / max) * 100}%` }} /><em>{d.label}<b>{show(d.value)}</b></em>{i % every === 0 && <small>{d.label}</small>}</div>
 			))}</div> : <Empty title="Bu aralıkta kayıt yok" />}
 		</section>
 	);

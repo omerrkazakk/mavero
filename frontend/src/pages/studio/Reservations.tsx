@@ -41,7 +41,7 @@ export default function Reservations() {
 	const go = (patch: Record<string, string>) => setQuery((q) => { for (const [k, v] of Object.entries(patch)) v ? q.set(k, v) : q.delete(k); return q; }, { replace: true });
 	const act = useAction(({ id, verb }: { id: string; verb: "seat" | "cancel" | "no-show" }) => api<Reservation & { join_code?: string }>(`${base}/reservations/${id}/${verb}`, { method: "POST" }), {
 		done: (r) => r.join_code ? `Masa ${no(r.table_number)} açıldı. Misafir kodu ${r.join_code}` : r.status === "cancelled" ? "Rezervasyon iptal edildi, masa yeniden uygun" : "Gelmedi olarak işaretlendi",
-		then: () => open(null),
+		after: () => open(null),
 	});
 	return (
 		<>

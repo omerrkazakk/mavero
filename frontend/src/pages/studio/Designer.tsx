@@ -174,7 +174,7 @@ function Editor({ draft, reload }: { draft: Draft; reload: () => Promise<{ data?
 	const save = useAction(() => {
 		sent.current = state.now;
 		return api<Draft>(`${base}/layout/draft`, { method: "PUT", body: { revision, objects: payload(state.now) } });
-	}, { refresh: [], done: "Taslak kaydedildi", then: (d) => { adopt(d); dispatch({ type: "saved", objects: sent.current }); } });
+	}, { refresh: [], done: "Taslak kaydedildi", after: (d) => { adopt(d); dispatch({ type: "saved", objects: sent.current }); } });
 	const publish = useAction(async () => {
 		let at = revision;
 		if (dirty) {
@@ -185,7 +185,7 @@ function Editor({ draft, reload }: { draft: Draft; reload: () => Promise<{ data?
 			at = d.revision;
 		}
 		return api<Draft>(`${base}/layout/publish`, { body: { revision: at } });
-	}, { refresh: [], done: "Plan yayınlandı. Panel ve rezervasyon sayfası güncellendi.", then: (d) => { adopt(d); for (const k of ["layout", "tables", "live"]) client.invalidateQueries({ queryKey: ["branches", place.branch_id, k], exact: true }); } });
+	}, { refresh: [], done: "Plan yayınlandı. Panel ve rezervasyon sayfası güncellendi.", after: (d) => { adopt(d); for (const k of ["layout", "tables", "live"]) client.invalidateQueries({ queryKey: ["branches", place.branch_id, k], exact: true }); } });
 	const reloadAll = async () => {
 		const { data } = await reload();
 		if (!data) return;

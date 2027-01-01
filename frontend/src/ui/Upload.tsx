@@ -6,7 +6,7 @@ import { useAction } from "./kit";
 /** Görsel veya 3D model yükler; değer sunucudaki dosyanın adresidir. */
 export function Upload({ label, hint, value, restaurant, model, onChange }: { label: string; hint?: string; value: string; restaurant: string; model?: boolean; onChange: (url: string) => void }) {
 	const id = useId();
-	const send = useAction((file: File) => api<{ url: string; mime: string }>(`/restaurants/${restaurant}/media`, { raw: file }), { refresh: [], then: (r) => onChange(r.url) });
+	const send = useAction((file: File) => api<{ url: string; mime: string }>(`/restaurants/${restaurant}/media`, { raw: file }), { refresh: [], after: (r) => onChange(r.url) });
 	return (
 		<div className="upload field">
 			<label htmlFor={id}>{label}</label>

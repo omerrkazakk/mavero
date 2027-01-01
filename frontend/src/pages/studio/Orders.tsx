@@ -13,7 +13,7 @@ export default function Orders() {
 	const [openOnly, only] = useState(true);
 	const list = useApi<Order[]>(`${base}/orders?${openOnly ? "open_only=true" : `day=${day}`}`, { refetchInterval: 6000, placeholderData: (o) => o });
 	const [dropping, drop] = useState<Order | null>(null);
-	const step = useAction(({ id, status }: { id: string; status: string }) => api(`${base}/orders/${id}/status`, { body: { status } }), { then: () => drop(null) });
+	const step = useAction(({ id, status }: { id: string; status: string }) => api(`${base}/orders/${id}/status`, { body: { status } }), { after: () => drop(null) });
 	return (
 		<>
 			<PageHead title="Siparişler" text="Masadan ve garsondan gelen siparişler aynı listede.">

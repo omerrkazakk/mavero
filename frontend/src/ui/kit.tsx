@@ -56,7 +56,7 @@ export function Toasts({ children }: { children: ReactNode }) {
 /** Yazma işlemi: başarıda ilgili sorguları yeniler, hatada sunucunun mesajını gösterir. */
 export function useAction<I = void, O = unknown>(
 	run: (input: I) => Promise<O>,
-	options: { done?: string | ((result: O) => string); refresh?: string[]; then?: (result: O, input: I) => void } = {},
+	options: { done?: string | ((result: O) => string); refresh?: string[]; after?: (result: O, input: I) => void } = {},
 ) {
 	const toast = useToast();
 	const client = useQueryClient();
@@ -65,7 +65,7 @@ export function useAction<I = void, O = unknown>(
 		onSuccess: (result, input) => {
 			for (const key of options.refresh ?? ["branches"]) client.invalidateQueries({ queryKey: [key] });
 			if (options.done) toast(typeof options.done === "string" ? options.done : options.done(result));
-			options.then?.(result, input);
+			options.after?.(result, input);
 		},
 		onError: (error) => toast(error.message, true),
 	});
