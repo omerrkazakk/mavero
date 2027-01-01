@@ -1,34 +1,96 @@
-import {Brand} from './Venue';
-import './approved.css';
-import React, {useState, Suspense, lazy} from 'react';
-import {createRoot} from 'react-dom/client';
-import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, CalendarDays, Grid2X2, Users, ChevronDown, Plus, ArrowUpRight, Search, Bell, X, Menu, Clock3, MapPin, UsersRound, RotateCcw } from 'lucide-react';
-const Control=lazy(()=>import('./Control'));
-const Guest=lazy(()=>import('./Guest'));
-const Landing=lazy(()=>import('./Landing'));
-const params=new URLSearchParams(location.search);
-const Scene = lazy(() => import('./Scene'));
-const Immersive = lazy(() => import('./Immersive'));
-import './style.css';
-export type Table={id:number;capacity:number;area:string;accessible:number;x:number;z:number};
-type Reservation={id:number;table_id:number;customer:string;phone:string;guests:number;start:string;end:string;status:string};
-type Waiting={id:number;customer:string;phone:string;guests:number};
-const client=new QueryClient({defaultOptions:{queries:{retry:1,refetchInterval:15000}}});
-async function request<T>(url:string,options?:RequestInit):Promise<T>{const r=await fetch(url,{headers:{'Content-Type':'application/json'},...options});if(!r.ok){let message='Sunucuya ulaşılamadı';try{message=(await r.json()).detail||message}catch{}throw Error(message)}return r.json()}
-function webglAvailable(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch{return false}}
-function App(){const qc=useQueryClient();const [webgl]=useState(webglAvailable);const [page,setPage]=useState(params.get('page')==='Bekleme listesi'?'Bekleme listesi':params.get('page')==='Rezervasyonlar'?'Rezervasyonlar':'Genel bakış');const [selected,setSelected]=useState<number|null>(Number(params.get('table'))||null);const [view,setView]=useState<'3D'|'2D'>(()=>webgl?'3D':'2D');const [modal,setModal]=useState(params.get('new')==='1');const [waitModal,setWaitModal]=useState(false);const [error,setError]=useState('');const [mobile,setMobile]=useState(false);const [theme,setTheme]=useState<'light'|'dark'>('light');const [compact,setCompact]=useState(false);const [expanded,setExpanded]=useState(false);const [perspective,setPerspective]=useState(false);const [quality,setQuality]=useState<'low'|'high'>('high');const [labels,setLabels]=useState(true);const [search,setSearch]=useState('');const [day,setDay]=useState(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')});
- const tables=useQuery({queryKey:['tables'],queryFn:()=>request<Table[]>('/api/tables')}); const reservations=useQuery({queryKey:['reservations'],queryFn:()=>request<Reservation[]>('/api/reservations')});const waiting=useQuery({queryKey:['waiting'],queryFn:()=>request<Waiting[]>('/api/waitlist')});
- const all=tables.data||[], bookings=reservations.data||[]; const active=bookings.filter(r=>r.status==='confirmed');const now=new Date();const today=active.filter(r=>new Date(r.start).toDateString()===now.toDateString());const occupied=active.filter(r=>new Date(r.start)<=now&&new Date(r.end)>now);const table=all.find(t=>t.id===selected);const tableBookings=active.filter(r=>r.table_id===selected && new Date(r.end)>now).sort((a,b)=>a.start.localeCompare(b.start));
- const refresh=()=>{qc.invalidateQueries()}; const nav=['Genel bakış','Rezervasyonlar','Restoran planı','Bekleme listesi'];const icons=[LayoutDashboard,CalendarDays,Grid2X2,Users];
- async function submit(e:React.FormEvent<HTMLFormElement>,kind:'reservation'|'wait'){e.preventDefault();setError('');const d=new FormData(e.currentTarget);let body:any={customer:d.get('customer'),phone:d.get('phone'),guests:Number(d.get('guests'))};if(kind==='reservation'){const start=new Date(String(d.get('start')));body={...body,table_id:Number(d.get('table_id')),start:start.toISOString(),end:new Date(start.getTime()+Number(d.get('duration'))*60000).toISOString()}}try{await request('/api/'+(kind==='reservation'?'reservations':'waitlist'),{method:'POST',body:JSON.stringify(body)});setModal(false);setWaitModal(false);refresh()}catch(err){setError((err as Error).message)}}
- return <div className={'app theme-'+theme+(compact?' compact':'')}><aside className={'sidebar '+(mobile?'open':'')}><div className="logo"><Brand/></div><div className="workspace"><div className="workspace-icon">V</div><div><strong>Vento Kitchen</strong><small>İstanbul, Türkiye</small></div><ChevronDown size={14}/></div><div className="nav-caption">OPERASYON <span> /  STUDIO</span></div><nav>{nav.map((n,i)=>{const Icon=icons[i];return <button key={n} className={page===n?'nav-item current':'nav-item'} onClick={()=>{setPage(n);setMobile(false)}}><Icon size={17}/>{n}{n==='Bekleme listesi'&&waiting.data?.length?<b>{waiting.data.length}</b>:null}</button>})}</nav><div className="sidebar-bottom"><button className="side-control" onClick={()=>setTheme(theme==='light'?'dark':'light')}>{theme==='light'?'◐  Koyu tema':'◑  Açık tema'}</button><button className="side-control" onClick={()=>setCompact(!compact)}>{compact?'→ Menüyü genişlet':'← Menüyü daralt'}</button><div className="demo-tag"><span></span> YEREL DEMO</div><p>Kimlik doğrulama ve çoklu işletme güvenliği henüz aktif değil.</p><div className="profile"><div className="avatar">VK</div><div><strong>Vento ekibi</strong><small>Demo çalışma alanı</small></div></div></div></aside><main><header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobile(!mobile)} aria-label="Menüyü aç"><Menu size={20}/></button><div className="breadcrumb"><strong>STUDIO</strong><span>/</span> {page}<small>Vento Kitchen & Bistro · Ana şube</small></div><div className="top-right"><span className="top-date">{now.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})}</span><span className="connection"><i></i> {tables.isError?'Bağlantı yok':'Yerel bağlantı'}</span><button className="icon-btn" aria-label="Ara" onClick={()=>setPage('Rezervasyonlar')}><Search size={18}/></button><button className="icon-btn" aria-label="Bildirimler" onClick={()=>alert('Henüz bildirim yok.')}><Bell size={18}/></button><div className="avatar small">VK</div></div></header><div className="content"><div className="heading"><div><div className="overline">OPERASYON MERKEZİ <span> / </span> YEREL GELİŞTİRME SÜRÜMÜ</div><h1>{page==='Genel bakış'?'Restoranınız, bir bakışta.':page}</h1><p>Vento Kitchen & Bistro <span className="heading-separator">●</span> Ana şube</p></div><button className="primary" onClick={()=>{setError('');setModal(true)}}><Plus size={17}/> Yeni rezervasyon</button></div>{(tables.isError||reservations.isError||waiting.isError)&&<div className="error-banner">API bağlantısı kurulamadı. Yerel backend’in 8000 portunda çalıştığından emin olun. <button onClick={refresh}>Tekrar dene</button></div>}
- {page==='Genel bakış'&&<div className="stats"><div><span>Bugünkü rezervasyonlar</span><strong>{reservations.isError?'—':today.length}</strong><small>Bugün için onaylanan</small></div><div><span>Anlık doluluk</span><strong>{tables.isError||reservations.isError?'—':all.length?Math.round(new Set(occupied.map(r=>r.table_id)).size/all.length*100):0}<em>%</em></strong><small>{occupied.length} masa kullanımda</small></div><div><span>Kullanılabilir masa</span><strong>{tables.isError||reservations.isError?'—':Math.max(0,all.length-new Set(occupied.map(r=>r.table_id)).size)}</strong><small>Toplam {all.length} masa</small></div><div><span>Bekleyen misafir</span><strong>{waiting.data?.length??'—'}</strong><small>Bekleme listesinde</small></div></div>}
- {(page==='Genel bakış'||page==='Restoran planı')&&<section className={'plan-card'+(expanded?' plan-expanded':'')}><div className="section-head"><div><div className="section-kicker">MEKÂN / 01 <span className="live-pill">● API VERİSİ</span></div><h2>Restoran planı</h2><p>Vento Kitchen & Bistro · Mimari görünüm</p></div><div className="workspace-actions"><button className="tool-button" onClick={()=>setExpanded(!expanded)}>{expanded?'↙ Küçült':'↗ Tam ekran'}</button><div className="view-switch"><button className={view==='3D'?'active':''} onClick={()=>setView('3D')} disabled={!webgl} title={webgl?'3D görünüm':'WebGL kullanılamıyor'}>3D görünüm</button><button className={view==='2D'?'active':''} onClick={()=>setView('2D')}>2D plan</button></div></div></div><div className="plan-wrap"><div className="plan-main">{tables.isLoading?<div className="empty">Plan yükleniyor…</div>:view==='3D'?<Suspense fallback={<div className='scene-loading'>Restoran planı hazırlanıyor…</div>}><Scene tables={all} selected={selected} onSelect={setSelected} occupied={occupied.map(r=>r.table_id)} perspective={perspective} quality={quality} showLabels={labels&&!perspective}/></Suspense>:<div className="flat-plan">{all.map(t=><button key={t.id} className={selected===t.id?'selected':''} onClick={()=>setSelected(t.id)}><b>{String(t.id).padStart(2,'0')}</b><span>{t.area} · {t.capacity} kişi</span></button>)}</div>}<div className="scene-toolbar"><button onClick={()=>{setSelected(null);setPerspective(false)}} title="Genel görünüm">⌂</button><button onClick={()=>setLabels(!labels)} title="Masa numaraları">{labels?'123':'—'}</button><button onClick={()=>setQuality(quality==='high'?'low':'high')} title="Grafik kalitesi">{quality==='high'?'HD':'SD'}</button></div><div className="plan-hint"><span>·</span> {view==='3D'?'Döndürmek için sürükleyin · Yakınlaşmak için kaydırın':webgl?'Detaylar için masa seçin':'WebGL kullanılamıyor · 2D plan açık'}</div><button className="reset" onClick={()=>setSelected(null)} aria-label="Genel görünüme dön"><RotateCcw size={15}/></button></div>{table&&<div className="detail"><button className="close" onClick={()=>setSelected(null)} aria-label="Detayı kapat"><X size={18}/></button><div className="section-kicker">MASA / İNCELEME</div><div className="detail-hero"><span>VENTO · MASA PLANI</span><strong>{String(table.id).padStart(2,'0')}</strong><small>{table.area.toLocaleUpperCase('tr-TR')}</small></div><h3>Masa {String(table.id).padStart(2,'0')}</h3><span className="status">{occupied.some(r=>r.table_id===table.id)?'Şu an dolu':'Şu an uygun'}</span><div className="detail-row"><MapPin size={16}/><span>Bölge</span><b>{table.area}</b></div><div className="detail-row"><UsersRound size={16}/><span>Kapasite</span><b>{table.capacity} kişi</b></div><div className="detail-row"><Clock3 size={16}/><span>Sonraki rezervasyon</span></div>{tableBookings.length?<p className="next-booking">{tableBookings[0].customer}<br/>{new Date(tableBookings[0].start).toLocaleString('tr-TR')}</p>:<p className="next-booking">Planlanmış rezervasyon yok.</p>}<div className="detail-actions"><button className="perspective-btn" onClick={()=>setPerspective(!perspective)}>{perspective?'↗ Mimari görünüm':'◉ Misafir perspektifi'}</button><button className="primary full" onClick={()=>{setError('');setModal(true)}}><Plus size={16}/> Rezervasyon oluştur</button></div></div>}</div><div className="plan-footer"><div><i></i> Şu an uygun <i className="busy"></i> Şu an dolu</div><span>Örnek restoran · 12 masa</span></div></section>}
- {(page==='Genel bakış'||page==='Rezervasyonlar')&&<section className="reservations"><div className="section-head"><div><div className="section-kicker">SERVİS AKIŞI</div><h2>Yaklaşan rezervasyonlar</h2><p>Gününüzü planlamanız için tüm detaylar.</p></div><button className="text-btn" onClick={()=>setPage('Rezervasyonlar')}>Tümünü görüntüle <ArrowUpRight size={15}/></button></div><div className="reservation-tools"><div className="timeline-label">GÜNLÜK MASA AKIŞI <span> · </span> YEREL SAAT</div><label className="date-label">Tarih <input type="date" value={day} onChange={e=>setDay(e.target.value)}/></label><label className="search-field"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Misafir veya masa ara" aria-label="Rezervasyon ara"/></label></div><div className="timeline-scroll"><div className="timeline"><div className="timeline-head"><span>MASA / BÖLGE</span><div>{['12:00','14:00','16:00','18:00','20:00','22:00','24:00'].map(h=><span key={h}>{h}</span>)}</div></div>{all.map(t=><div className="timeline-row" key={t.id}><button onClick={()=>{setPage('Restoran planı');setSelected(t.id)}}>M{String(t.id).padStart(2,'0')} <small>{t.area}</small></button><div className="timeline-track">{active.filter(r=>r.table_id===t.id&&(()=>{const a=new Date(r.start);return [a.getFullYear(),String(a.getMonth()+1).padStart(2,'0'),String(a.getDate()).padStart(2,'0')].join('-')===day})()).map(r=>{const a=new Date(r.start),b=new Date(r.end);const start=a.getHours()+a.getMinutes()/60;const end=b.toDateString()!==a.toDateString()?24:b.getHours()+b.getMinutes()/60;const left=Math.max(0,(start-12)/12*100),right=Math.min(100,(end-12)/12*100);return right>left?<button key={r.id} className="timeline-booking" style={{left:left+'%',width:(right-left)+'%'}} title={r.customer+' · '+a.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}>{r.customer}</button>:null})}</div></div>)}</div></div><div className="table-list"><div className="table-head"><span>MİSAFİR</span><span>TARİH & SAAT</span><span>MASA</span><span>KİŞİ</span><span>DURUM</span><span></span></div>{active.length===0?<div className="empty-state"><CalendarDays size={24}/><strong>Henüz rezervasyon yok</strong><span>İlk rezervasyonunuzu ekleyerek başlayın.</span></div>:active.filter(r=>(r.customer+' '+r.table_id).toLocaleLowerCase('tr-TR').includes(search.toLocaleLowerCase('tr-TR'))).slice(0,page==='Genel bakış'?5:100).map(r=><div className="table-row" key={r.id}><strong>{r.customer}<small>{r.phone}</small></strong><span>{new Date(r.start).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'})}</span><span>Masa {String(r.table_id).padStart(2,'0')}</span><span>{r.guests} kişi</span><span><b className="confirmed">Onaylandı</b></span><button className="cancel" onClick={async()=>{if(confirm('Rezervasyon iptal edilsin mi?')){await request('/api/reservations/'+r.id,{method:'DELETE'});refresh()}}}>İptal et</button></div>)}</div></section>}
- {page==='Bekleme listesi'&&<section className="reservations"><div className="section-head"><div><div className="section-kicker">MİSAFİR AKIŞI</div><h2>Bekleyen misafirler</h2></div><button className="primary" onClick={()=>{setError('');setWaitModal(true)}}><Plus size={16}/> Misafir ekle</button></div>{waiting.data?.length?waiting.data.map(w=><div className="waiting-row" key={w.id}><strong>{w.customer}</strong><span>{w.phone}</span><span>{w.guests} kişi</span></div>):<div className="empty-state"><Users size={24}/><strong>Bekleyen misafir yok</strong></div>}</section>}
- <div className="footnote">MAVERO STUDIO <span>·</span> YEREL GELİŞTİRME SÜRÜMÜ</div></div></main>{(modal||waitModal)&&<div className="modal-backdrop" onMouseDown={()=>{setModal(false);setWaitModal(false)}}><div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onMouseDown={e=>e.stopPropagation()}><button className="close" onClick={()=>{setModal(false);setWaitModal(false)}} aria-label="Kapat"><X size={18}/></button><div className="section-kicker">VENTO KITCHEN & BISTRO</div><h2 id="modal-title">{modal?'Yeni rezervasyon':'Bekleme listesine ekle'}</h2><p>Misafir bilgilerini girerek devam edin.</p><form onSubmit={e=>submit(e,modal?'reservation':'wait')}><label>Misafir adı<input name="customer" required maxLength={100} placeholder="Ad soyad"/></label><label>Telefon<input name="phone" required maxLength={40} placeholder="Telefon numarası"/></label><div className="form-grid"><label>Kişi sayısı<input name="guests" type="number" min="1" max="20" defaultValue="2" required/></label>{modal&&<label>Masa<select name="table_id" defaultValue={selected||all[0]?.id}>{all.map(t=><option value={t.id} key={t.id}>Masa {t.id} · {t.capacity} kişi</option>)}</select></label>}</div>{modal&&<div className="form-grid"><label>Tarih ve saat<input name="start" type="datetime-local" defaultValue={params.get('day')?params.get('day')+'T19:30':''} required/></label><label>Süre<select name="duration" defaultValue="120"><option value="60">1 saat</option><option value="90">1,5 saat</option><option value="120">2 saat</option><option value="180">3 saat</option></select></label></div>}{error&&<div className="form-error" role="alert">{error}</div>}<button className="primary full" type="submit">{modal?'Rezervasyonu kaydet':'Misafiri ekle'} <ArrowUpRight size={16}/></button></form></div></div>}</div>}
-function Welcome(){const login=location.pathname==='/login';return <div className="welcome"><header><Brand/><a className="welcome-link" href={login?'/welcome':'/login'}>{login?'Ana sayfa':'Demo girişi'} ↗</a></header>{login?<main className="welcome-login"><div className="overline">MAVERO STUDIO</div><h1>Tekrar hoş geldiniz.</h1><p>Bu geliştirme sürümünde kimlik doğrulama henüz aktif değildir. Demo yalnızca yerel ortamda kullanılmalıdır.</p><a className="primary welcome-cta" href="/">Demo çalışma alanına geç ↗</a></main>:<main className="welcome-hero"><div><div className="overline">RESTORAN DENEYİMİNİN YENİ HALİ</div><h1>Restoranınızın her anı,<br/><em>tek bir yerde.</em></h1><p>Rezervasyondan servise, restoranınızın ritmini tek bir yerden yönetin.</p><div className="welcome-actions"><a className="primary welcome-cta" href="/">Demoyu deneyimle ↗</a><a href="/login">Giriş yap →</a></div><small>YEREL GELİŞTİRME SÜRÜMÜ · ÖRNEK VERİLER</small></div><div className="welcome-art"><div className="art-top">VENTO <span>KITCHEN & BISTRO</span></div><div className="art-line"></div><div className="art-word">İyi ağırlamanın<br/><em>arkasında.</em></div><div className="art-bottom">MAVERO STUDIO <span>01 / 03</span></div></div></main>}</div>}
-const path=location.pathname.replace(/\/$/,'')||'/';
-const page=path==='/welcome'?<Landing/>:['/guest/menu','/guest/table','/reserve'].includes(path)?<Guest/>:path==='/operations'?<App/>:path==='/login'?<Welcome/>:path.startsWith('/immersive')?<Immersive/>:<Control/>;
-createRoot(document.getElementById('root')!).render(<QueryClientProvider client={client}><Suspense fallback={<div role="status">Mavero yükleniyor…</div>}>{page}</Suspense></QueryClientProvider>);
+import { createRoot } from "react-dom/client";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createBrowserRouter, Outlet, redirect, RouterProvider, ScrollRestoration, type RouteObject } from "react-router";
+import { ApiError } from "./lib/api";
+import { RouteError, RouteProgress, SplashScreen } from "./ui/loading";
+import { Toasts } from "./ui/kit";
+import "./styles/base.css";
+import "./styles/scene.css";
+
+const expired = (error: Error) => {
+	// Oturum düşerse profil yeniden sorulur; kapı giriş ekranına yönlendirir.
+	if (error instanceof ApiError && error.status === 401) client.invalidateQueries({ queryKey: ["auth"] });
+};
+const client: QueryClient = new QueryClient({
+	queryCache: new QueryCache({ onError: (e, q) => q.queryKey[0] === "branches" && expired(e) }),
+	mutationCache: new MutationCache({ onError: expired }),
+	defaultOptions: {
+		queries: {
+			staleTime: 4000,
+			retry: (n, e) => n < 1 && !(e instanceof ApiError && e.status >= 400 && e.status < 500),
+		},
+	},
+});
+
+// biome-ignore lint/suspicious/noExplicitAny: sayfa modülleri tembel yüklenir
+const page = (load: () => Promise<any>, name = "default") => async () => ({ Component: (await load())[name] });
+const ops = () => import("./pages/ops");
+const guest = () => import("./pages/guest");
+const go = (to: string) => () => redirect(to);
+
+const studio: RouteObject[] = [
+	{ index: true, lazy: page(() => import("./pages/studio/Overview")) },
+	{ path: "canli", lazy: page(() => import("./pages/studio/LiveFloor")) },
+	{ path: "rezervasyonlar", lazy: page(() => import("./pages/studio/Reservations")) },
+	{ path: "bekleme", lazy: page(() => import("./pages/studio/Waitlist")) },
+	{ path: "siparisler", lazy: page(() => import("./pages/studio/Orders")) },
+	{ path: "tasarim", lazy: page(() => import("./pages/studio/Designer")) },
+	{ path: "salonlar", lazy: page(() => import("./pages/studio/Halls")) },
+	{ path: "masalar", lazy: page(() => import("./pages/studio/Tables")) },
+	{ path: "menu", lazy: page(() => import("./pages/studio/MenuAdmin")) },
+	{ path: "musteriler", lazy: page(() => import("./pages/studio/Customers")) },
+	{ path: "raporlar", lazy: page(() => import("./pages/studio/Reports")) },
+	{ path: "personel", lazy: page(() => import("./pages/studio/Staff")) },
+	{ path: "ayarlar", lazy: page(() => import("./pages/studio/Settings")) },
+];
+const router = createBrowserRouter([
+	{
+		Component: () => (
+			<>
+				<RouteProgress />
+				<Outlet />
+				<ScrollRestoration />
+			</>
+		),
+		ErrorBoundary: RouteError,
+		HydrateFallback: () => <SplashScreen />,
+		children: [
+			{ index: true, lazy: page(() => import("./pages/landing/Landing")) },
+			{ path: "giris", lazy: page(() => import("./pages/Auth"), "Login") },
+			{ path: "kayit", lazy: page(() => import("./pages/Auth"), "Register") },
+			{ path: "kurulum", lazy: page(() => import("./pages/Auth"), "Setup") },
+			{ path: "restoranlar", lazy: page(guest, "Discover") },
+			{
+				path: "r/:slug",
+				lazy: page(guest, "GuestShell"),
+				children: [
+					{ index: true, lazy: page(guest, "Reserve") },
+					{ path: "menu", lazy: page(guest, "MenuPage") },
+					{ path: "masa", lazy: page(guest, "TablePage") },
+				],
+			},
+			{ path: "rezervasyon/:token", lazy: page(guest, "Receipt") },
+			{ path: "t/:qr", lazy: page(guest, "JoinTable") },
+			{ path: "studio", lazy: page(() => import("./pages/studio/Shell")), children: studio },
+			{ path: "servis", lazy: page(ops, "Service") },
+			{ path: "mutfak", lazy: page(ops, "Kitchen") },
+			{ path: "kasa", lazy: page(ops, "Cashier") },
+			{ path: "dev/pages", lazy: page(() => import("./pages/DevPages")) },
+			// Önceki sürümün adresleri
+			{ path: "welcome", loader: go("/") },
+			{ path: "login", loader: go("/giris") },
+			{ path: "operations", loader: go("/studio/rezervasyonlar") },
+			{ path: "reserve", loader: go("/restoranlar") },
+			{ path: "guest/*", loader: go("/restoranlar") },
+			{ path: "immersive/*", loader: go("/") },
+			{ path: "*", lazy: page(() => import("./pages/Auth"), "NotFound") },
+		],
+	},
+]);
+createRoot(document.getElementById("root") as HTMLElement).render(
+	<QueryClientProvider client={client}>
+		<Toasts>
+			<RouterProvider router={router} />
+		</Toasts>
+	</QueryClientProvider>,
+);

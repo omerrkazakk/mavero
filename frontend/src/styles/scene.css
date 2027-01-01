@@ -1,0 +1,164 @@
+.venue {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	min-height: 260px;
+	overflow: hidden;
+	border-radius: 12px;
+	background: radial-gradient(ellipse at 50% 40%, #33463b, #17221c 75%);
+	isolation: isolate;
+}
+.venue.flat {
+	display: grid;
+	background: #1a2720;
+	padding: 10px;
+}
+.venue canvas {
+	display: block;
+	touch-action: none;
+}
+.pin {
+	position: absolute;
+	left: 0;
+	top: 0;
+	visibility: hidden;
+	min-width: 36px;
+	height: 28px;
+	padding: 0 9px;
+	border-radius: 15px;
+	background: #17211bee;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+	border: 1.5px solid #ffffff59;
+	box-shadow: 0 3px 12px #0006;
+	transition: background 0.18s;
+}
+.pin:hover:not(:disabled) {
+	background: #33483c;
+}
+.pin.occupied {
+	background: var(--copper-deep);
+	border-color: #efc79f;
+}
+.pin.reserved {
+	background: #e8c48f;
+	color: #33220f;
+	border-color: #fff3dd;
+}
+.pin.closed,
+.pin.merged,
+.pin:disabled {
+	opacity: 0.45;
+}
+.pin.chosen {
+	opacity: 1;
+	z-index: 1;
+	height: 34px;
+	min-width: 46px;
+	font-size: 16px;
+	border: 2px solid #fff;
+	background: var(--copper);
+}
+.venue-tools {
+	position: absolute;
+	right: 14px;
+	bottom: 14px;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 5px;
+	border-radius: 11px;
+	background: #17211be8;
+	color: var(--ivory);
+	font-size: 14px;
+	border: 1px solid #d6a66d40;
+}
+.venue-tools button {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 34px;
+	min-width: 34px;
+	justify-content: center;
+	padding: 0 9px;
+	border-radius: 7px;
+}
+.venue-tools button:hover,
+.venue-tools [aria-pressed="true"] {
+	background: #ffffff1f;
+}
+.venue-tools i {
+	height: 20px;
+	border-left: 1px solid #ffffff38;
+}
+.venue-note {
+	position: absolute;
+	left: 12px;
+	bottom: 12px;
+	padding: 8px 12px;
+	border-radius: 9px;
+	background: var(--surface);
+	color: var(--ink);
+}
+.venue-note button {
+	margin-left: 8px;
+	font-weight: 650;
+	text-decoration: underline;
+}
+.plan2d {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	position: relative;
+}
+.plan2d .ground {
+	fill: #e9e1d1;
+}
+.plan2d text {
+	font: 650 0.42px var(--sans);
+	fill: #fff;
+	text-anchor: middle;
+	pointer-events: none;
+}
+.plan2d .zone {
+	font-size: 0.32px;
+	font-weight: 600;
+	fill: #4b4435;
+	text-anchor: start;
+}
+.plan2d .t {
+	cursor: pointer;
+	outline: none;
+}
+.plan2d .t .top {
+	fill: #2c3b33;
+	transition: fill 0.18s;
+}
+.plan2d .t .seat {
+	stroke: #0003;
+	stroke-width: 0.02;
+}
+.plan2d .t:hover .top {
+	fill: #456052;
+}
+.plan2d .t.occupied .top {
+	fill: var(--copper-deep);
+}
+.plan2d .t.reserved .top {
+	fill: #c48a45;
+}
+.plan2d .t.off {
+	opacity: 0.38;
+	cursor: default;
+}
+.plan2d .t:focus-visible .top,
+.plan2d .chosen :is(.top, rect, ellipse):not(.seat) {
+	stroke: var(--gold);
+	stroke-width: 0.1;
+}
+.plan2d .t.chosen .top {
+	fill: var(--copper);
+	stroke: #fff;
+}
