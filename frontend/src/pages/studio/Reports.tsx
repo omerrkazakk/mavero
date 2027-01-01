@@ -17,7 +17,7 @@ type Report = {
 };
 function Bars({ title, data, show }: { title: string; data: { label: string; value: number }[]; show: (v: number) => string }) {
 	const max = Math.max(...data.map((d) => d.value));
-	const every = Math.ceil(data.length / 8);
+	const every = Math.ceil(data.length / (window.innerWidth < 600 ? 4 : 8));
 	return (
 		<section className="panel bars">
 			<h2>{title}</h2>

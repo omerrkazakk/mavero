@@ -48,12 +48,12 @@ function Waiter() {
 	return (
 		<main className={`service ${table ? "has-tab" : ""}`}>
 			<section className="tables">
-				<Loaded query={tables} rows={4} height={90}>{(list) => list.length ? <>{halls.map((h) => <div key={h}><h2>{h}</h2><div>{list.filter((t) => t.hall_name === h && t.active && !t.merged_into_id).map((t) => {
+				<Loaded query={tables} rows={4} height={90}>{(list) => list.length ? halls.map((h) => <div key={h}><h2>{h}</h2><div>{list.filter((t) => t.hall_name === h && t.active && !t.merged_into_id).map((t) => {
 					const open = tabs.data?.find((x) => x.table_id === t.id);
 					const ready = open?.orders.some((o) => o.status === "ready");
 					const state = live.data?.tables[t.id]?.state ?? "free";
 					return <button type="button" key={t.id} aria-pressed={t.id === id} className={`${open ? "occupied" : state} ${open?.requests.length || ready ? "call" : ""}`} onClick={() => select(t.id)}><b>{no(t.number)}</b><span>{open ? (open.requests[0] ? REQUEST[open.requests[0].kind] : ready ? "Sipariş hazır" : `${open.guests} kişi, ${since(open.opened_at)}`) : state === "reserved" ? "Rezervasyon" : `${t.capacity} kişilik`}</span></button>;
-				})}</div></div>)}</> : <Empty title="Yayında masa yok" text="Masalar tasarım stüdyosundan yayınlandığında burada görünür." />}</Loaded>
+				})}</div></div>) : <Empty title="Yayında masa yok" text="Masalar tasarım stüdyosundan yayınlandığında burada görünür." />}</Loaded>
 			</section>
 			{table && <aside className="ticket">
 				<div className="row"><h1 className="grow">Masa {no(table.number)}</h1><button type="button" className="icon" aria-label="Kapat" onClick={() => select(null)}><X /></button></div>
@@ -160,6 +160,6 @@ function Checkout({ tab, onClosed }: { tab: Tab; onClosed: () => void }) {
 			<Button type="submit" tone="primary" disabled={!valid}>{valid ? `${cash(value)} ödeme kaydet` : "Geçerli bir tutar girin"}</Button>
 			<p className="muted">Mavero kart çekmez; tahsilatı POS cihazınızdan yapıp burada kaydedin.</p>
 		</form> : <Button tone="primary" busy={close.isPending} onClick={() => close.mutate()}>Adisyonu kapat</Button>}
-		{sure && <Confirm title={`${cash(value)} kaydedilsin mi?`} text={`Masa ${no(tab.table_number)}, ${METHOD[method].toLocaleLowerCase("tr")}. Tahsilatın alındığından emin olun; kayıt sonradan silinemez.`} action="Ödemeyi kaydet" busy={pay.isPending} onYes={() => pay.mutate()} onClose={() => ask(false)} />}
+		{sure && <Confirm title={`${cash(value)} kaydedilsin mi?`} text={`Masa ${no(tab.table_number)}, ${METHOD[method].toLocaleLowerCase("tr")}. Tahsilatın alındığından emin olun; kayıt sonradan silinemez.`} safe action="Ödemeyi kaydet" busy={pay.isPending} onYes={() => pay.mutate()} onClose={() => ask(false)} />}
 	</aside>;
 }

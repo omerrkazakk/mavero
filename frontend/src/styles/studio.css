@@ -291,29 +291,6 @@
 	border: 1px solid var(--line);
 	background: var(--surface);
 }
-.segment {
-	display: inline-flex;
-	border: 1px solid var(--line);
-	border-radius: 9px;
-	overflow: hidden;
-	background: var(--surface);
-}
-.segment button {
-	min-height: 38px;
-	padding: 0 16px;
-	font-weight: 600;
-}
-.segment [aria-pressed="true"] {
-	background: var(--copper-deep);
-	color: #fff;
-}
-.end {
-	justify-content: flex-end;
-}
-.form-error {
-	color: var(--red);
-	font-weight: 550;
-}
 
 .kpis {
 	display: grid;
@@ -877,22 +854,6 @@
 }
 .wait .row {
 	margin-top: 9px;
-}
-.facts > div {
-	display: flex;
-	justify-content: space-between;
-	gap: 20px;
-	padding: 9px 0;
-}
-.facts > div + div {
-	border-top: 1px solid var(--line);
-}
-.facts dt {
-	color: var(--sub);
-}
-.facts dd {
-	text-align: right;
-	font-weight: 600;
 }
 .menu-block {
 	margin-bottom: 14px;

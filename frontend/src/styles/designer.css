@@ -208,12 +208,6 @@
 	background: var(--red-soft);
 	color: var(--red);
 }
-.lock {
-	padding: 10px 12px;
-	border-radius: 9px;
-	background: var(--amber-soft);
-	font-size: 14px;
-}
 .swatches {
 	display: flex;
 	gap: 9px;

@@ -154,13 +154,13 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
 		</dialog>
 	);
 }
-export function Confirm({ title, text, action, busy, onYes, onClose }: { title: string; text: string; action: string; busy?: boolean; onYes: () => void; onClose: () => void }) {
+export function Confirm({ title, text, action, busy, safe, onYes, onClose }: { safe?: boolean; title: string; text: string; action: string; busy?: boolean; onYes: () => void; onClose: () => void }) {
 	return (
 		<Dialog title={title} onClose={onClose}>
 			<p>{text}</p>
 			<footer>
 				<Button onClick={onClose}>Vazgeç</Button>
-				<Button tone="danger" busy={busy} onClick={onYes}>
+				<Button tone={safe ? "primary" : "danger"} busy={busy} onClick={onYes}>
 					{action}
 				</Button>
 			</footer>

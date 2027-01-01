@@ -95,18 +95,20 @@ export default function Landing() {
 	};
 	return (
 		<div className="landing">
-			<header>
-				<Brand />
-				<nav className={menu ? "open" : ""}>
-					<button type="button" onClick={() => { openMenu(false); jump(1); }}>Deneyim</button>
-					<a href="#cozumler" onClick={() => openMenu(false)}>Çözümler</a>
-					<Link to="/restoranlar">Restoranlar</Link>
-					<Link className="enter-app" to="/giris">Giriş yap</Link>
-				</nav>
-				<button type="button" className="icon" aria-label="Menü" aria-expanded={menu} onClick={() => openMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
-			</header>
 			<main>
 				<div className="story" ref={story} id="deneyim" style={{ "--span": SPAN } as React.CSSProperties}>
+					<div className="bar">
+						<header>
+							<Brand />
+							<nav className={menu ? "open" : ""}>
+								<button type="button" onClick={() => { openMenu(false); jump(1); }}>Deneyim</button>
+								<button type="button" onClick={() => { openMenu(false); document.getElementById("cozumler")?.scrollIntoView({ behavior: calm() ? "auto" : "smooth" }); }}>Çözümler</button>
+								<Link to="/restoranlar">Restoranlar</Link>
+								<Link className="enter-app" to="/giris">Giriş yap</Link>
+							</nav>
+							<button type="button" className="icon" aria-label="Menü" aria-expanded={menu} onClick={() => openMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
+						</header>
+					</div>
 					<div className="stage3d" ref={stage}>
 						{SCENES.map((s, i) => i > 0 && Math.abs(i - scene) < 2 && !shown && (
 							<picture key={s.title} className={i === scene ? "on" : ""}><source media="(max-width: 760px)" srcSet={still(i, true)} /><img src={still(i)} alt="" /></picture>

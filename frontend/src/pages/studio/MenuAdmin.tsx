@@ -46,7 +46,7 @@ export default function MenuAdmin() {
 				<Button onClick={() => editCat("new")}><Plus size={17} />Kategori ekle</Button>
 				{!!menu.data?.length && <Button tone="primary" onClick={() => editItem({ category: menu.data[0].id })}><Plus size={17} />Ürün ekle</Button>}
 			</PageHead>
-			<Loaded query={menu} rows={4} height={130}>{(cats) => cats.length ? <>{cats.map((c) => (
+			<Loaded query={menu} rows={4} height={130}>{(cats) => cats.length ? cats.map((c) => (
 				<section className="panel menu-block" key={c.id}>
 					<div className="bar"><h2>{c.name}</h2><Button className="small" onClick={() => editCat(c)}><Pencil size={15} />Düzenle</Button><Button className="small" onClick={() => editItem({ category: c.id })}><Plus size={15} />Ürün</Button></div>
 					{c.items.length ? <ul>{c.items.map((i) => (
@@ -59,7 +59,7 @@ export default function MenuAdmin() {
 						</li>
 					))}</ul> : <p className="muted">Bu kategoride ürün yok.</p>}
 				</section>
-			))}</> : <section className="panel"><Empty title="Menünüz henüz boş" text="Önce bir kategori oluşturun, ardından ürünlerinizi ekleyin."><Button tone="primary" onClick={() => editCat("new")}>Kategori ekle</Button></Empty></section>}</Loaded>
+			)) : <section className="panel"><Empty title="Menünüz henüz boş" text="Önce bir kategori oluşturun, ardından ürünlerinizi ekleyin."><Button tone="primary" onClick={() => editCat("new")}>Kategori ekle</Button></Empty></section>}</Loaded>
 			{cat && <CategoryDialog root={root} category={cat === "new" ? undefined : cat} onClose={() => editCat(null)} />}
 			{item && <ItemDialog root={root} item={item.item} category={item.category} categories={menu.data ?? []} onClose={() => editItem(null)} />}
 		</>

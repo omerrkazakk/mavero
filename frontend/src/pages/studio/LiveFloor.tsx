@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { Armchair, CalendarDays, Clock3, Expand, Hourglass, Shrink, UserRound, Users, ArrowRight, X } from "lucide-react";
+import { Armchair, CalendarDays, type Clock3, Expand, Hourglass, Shrink, UserRound, Users, ArrowRight, X } from "lucide-react";
 import { api, useApi } from "../../lib/api";
 import { clock, dayKey, minutes, no, since, STATUS } from "../../lib/format";
 import { useWorkspace } from "../../lib/session";

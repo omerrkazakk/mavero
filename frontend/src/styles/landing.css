@@ -2,9 +2,17 @@
 	background: var(--night);
 	color: var(--ivory);
 }
-.landing > header {
-	position: fixed;
+.bar {
+	position: sticky;
+	top: 0;
 	z-index: 20;
+	height: 92px;
+}
+.bar + .stage3d {
+	margin-top: -92px;
+}
+.landing header {
+	position: absolute;
 	inset: 0 0 auto;
 	display: flex;
 	align-items: center;
@@ -12,17 +20,17 @@
 	padding: 22px clamp(20px, 4.4vw, 84px);
 	background: linear-gradient(#101a15e0, #101a1500);
 }
-.landing > header nav {
+.landing header nav {
 	display: flex;
 	align-items: center;
 	gap: clamp(18px, 2.6vw, 44px);
 	font-size: 17px;
 	font-weight: 550;
 }
-.landing > header nav button {
+.landing header nav button {
 	text-align: left;
 }
-.landing > header nav :is(button, a:not(.enter-app)):hover {
+.landing header nav :is(button, a:not(.enter-app)):hover {
 	color: var(--gold);
 }
 .enter-app {
@@ -34,7 +42,11 @@
 	background: #f4f0e7;
 	color: var(--forest);
 }
-.landing > header .icon {
+.landing header .icon:hover {
+	background: #f4f0e71f;
+	color: inherit;
+}
+.landing header .icon {
 	display: none;
 }
 .story {
@@ -374,20 +386,20 @@
 	color: var(--gold);
 }
 @media (max-width: 760px) {
-	.landing > header {
+	.landing header {
 		padding: 14px 20px;
 	}
-	.landing > header .brand {
+	.landing header .brand {
 		font-size: 26px;
 	}
-	.landing > header .icon {
+	.landing header .icon {
 		display: grid;
 		background: none;
 	}
-	.landing > header nav {
+	.landing header nav {
 		display: none;
 	}
-	.landing > header nav.open {
+	.landing header nav.open {
 		display: grid;
 		position: absolute;
 		inset: 100% 14px auto;

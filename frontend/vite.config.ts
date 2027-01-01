@@ -13,10 +13,13 @@ export default defineConfig({
 		chunkSizeWarningLimit: 900,
 		rollupOptions: {
 			output: {
+				// React ayrı parçada kalmazsa 3D kitaplığı her sayfaya iner
 				manualChunks: (id) =>
-					/node_modules[\\/](three|@react-three|three-stdlib|camera-controls)/.test(id)
-						? "three"
-						: undefined,
+					/node_modules[\\/](react|react-dom|scheduler|react-router|@tanstack|use-sync-external-store)[\\/]/.test(id) || id.includes("vite/")
+						? "react"
+						: /node_modules[\\/](three|@react-three|three-stdlib|camera-controls)/.test(id)
+							? "three"
+							: undefined,
 			},
 		},
 	},

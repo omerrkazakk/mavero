@@ -6,7 +6,7 @@ import { api, ApiError, useApi } from "../../lib/api";
 import { clock, no, shortDay } from "../../lib/format";
 import { useWorkspace } from "../../lib/session";
 import type { Hall, SceneObject } from "../../lib/types";
-import { create, type Entry, extent, FABRICS, HALL_KINDS, KIND_NAMES, LIBRARY, SURFACES, WALLS, ZONES } from "../../scene/catalog";
+import { create, type Entry, extent, FABRICS, HALL_KINDS, KIND_NAMES, LIBRARY, WALLS, ZONES } from "../../scene/catalog";
 import type { FloorPoint, Tool } from "../../scene/EditorStage";
 import { Plan2D } from "../../scene/Plan2D";
 import { Venue, webgl } from "../../scene/Venue";
@@ -41,6 +41,12 @@ function history(s: History, a: Action): History {
 }
 const payload = (objects: SceneObject[]) => objects.map(({ id, ...o }) => o);
 
+/** Arka ve yan duvarlar; ön cephe planın görünmesi için açık kalır. */
+function walls(hall: Hall) {
+	const entry = LIBRARY.find((e) => e.kind === "wall") as Entry;
+	const place = (x: number, z: number, width: number, rotation: number) => ({ ...create(entry, hall, x, z, ""), width, rotation });
+	return [place(0, -hall.depth / 2 + 0.08, hall.width, 0), place(-hall.width / 2 + 0.08, 0, hall.depth, 90), place(hall.width / 2 - 0.08, 0, hall.depth, 90)];
+}
 function problems(objects: SceneObject[], halls: Hall[]) {
 	const list: { id: string; text: string; stops: boolean }[] = [];
 	const tables = objects.filter((o) => o.kind === "table");
@@ -199,7 +205,11 @@ function Editor({ draft, reload }: { draft: Draft; reload: () => Promise<{ data?
 		const d = await api<Draft>(`${base}/layout/draft`);
 		adopt(d);
 		if (removed) dispatch({ type: "dropHall", id: removed });
-		if (created) { setHall(created); select(null); }
+		const fresh = d.halls.find((h) => h.id === created);
+		if (!fresh) return;
+		setHall(fresh.id);
+		select(null);
+		if (fresh.kind !== "terrace") commit([...state.now, ...walls(fresh)]);
 	};
 
 	const blocker = useBlocker(dirty);
@@ -302,7 +312,7 @@ function Editor({ draft, reload }: { draft: Draft; reload: () => Promise<{ data?
 					<>
 						<h2>{hall.name}</h2>
 						<p className="muted">{HALL_KINDS[hall.kind]}, {hall.width} × {hall.depth} m{hall.floor_name && `, ${hall.floor_name}`}</p>
-						<Button onClick={() => openHall(hall)}>Salonu düzenle</Button>
+						<div className="row top"><Button onClick={() => openHall(hall)}>Salonu düzenle</Button>{!here.some((o) => o.kind === "wall" || o.kind === "window") && <Button onClick={() => commit([...state.now, ...walls(hall)])}>Duvarları ekle</Button>}</div>
 						{issues.length > 0 && <ul className="issues">{issues.map((i) => <li key={i.id + i.text}><button type="button" onClick={() => { const o = state.now.find((x) => x.id === i.id); if (o) setHall(o.hall_id); select(i.id); }}><TriangleAlert size={16} />{i.text}</button></li>)}</ul>}
 						<h3>Salondaki objeler</h3>
 						{here.length ? <ul className="objects">{[...here].sort((a, b) => (a.kind === "table" ? 0 : 1) - (b.kind === "table" ? 0 : 1)).map((o) => <li key={o.id}><button type="button" onClick={() => select(o.id)}>{nameOf(o)}<small>{o.kind === "table" ? `${o.props.capacity} kişi` : ""}</small></button></li>)}</ul> : <p className="muted">Salon boş. Soldaki listeden bir masa sürükleyin.</p>}
