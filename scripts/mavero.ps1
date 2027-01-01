@@ -80,7 +80,7 @@ function Test-Ours($Entry) {
 }
 # Süreçler açan pencerenin girdisine bağlı kalmaz; Vite o girdi kapanınca kendini kapatabilir.
 $Quiet = Join-Path $Run 'bos-girdi'
-[IO.File]::WriteAllText($Quiet, '')
+if (-not (Test-Path $Quiet)) { New-Item -ItemType File $Quiet | Out-Null }
 $env:CI = 'true'
 function Start-Worker([string]$Name, [string]$File, [string[]]$Arguments, [string]$Folder) {
     $p = Start-Process $File -ArgumentList $Arguments -WorkingDirectory $Folder -WindowStyle Hidden -PassThru -RedirectStandardInput $Quiet `
