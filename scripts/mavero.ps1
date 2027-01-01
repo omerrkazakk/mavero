@@ -78,8 +78,12 @@ function Test-Ours($Entry) {
     $p = Get-Process -Id $Entry.id -ErrorAction SilentlyContinue
     [bool]($p -and $p.StartTime.ToUniversalTime().Ticks -eq [int64]$Entry.started)
 }
+# Süreçler açan pencerenin girdisine bağlı kalmaz; Vite o girdi kapanınca kendini kapatabilir.
+$Quiet = Join-Path $Run 'bos-girdi'
+[IO.File]::WriteAllText($Quiet, '')
+$env:CI = 'true'
 function Start-Worker([string]$Name, [string]$File, [string[]]$Arguments, [string]$Folder) {
-    $p = Start-Process $File -ArgumentList $Arguments -WorkingDirectory $Folder -WindowStyle Hidden -PassThru `
+    $p = Start-Process $File -ArgumentList $Arguments -WorkingDirectory $Folder -WindowStyle Hidden -PassThru -RedirectStandardInput $Quiet `
         -RedirectStandardOutput "$Run\$Database-$Name.log" -RedirectStandardError "$Run\$Database-$Name.err.log"
     @{ id = $p.Id; started = [string]$p.StartTime.ToUniversalTime().Ticks }
 }
